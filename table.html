@@ -1,0 +1,3392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Yet another RPG board</title>
+<link rel="icon" type="image/png"
+      href="images/icon-elf.png" />
+<link rel="stylesheet"
+      href="table.css" />
+<meta charset="utf-8" />
+<meta name="description" content="A board to move pieces in an RPG combat" />
+<meta name="author" content="Michal Grochmal" />
+<script src="table.js"></script>
+<!--
+YARB - Yet another RPG board
+
+Copyright (C) 2016 Michal Grochmal
+
+This page is free software, and is distributed under the terms of the GNU
+General Public License version 3 or (at your option) any later version.
+-->
+</head>
+<body>
+
+<!-- TTOP
+  the main and left panes are rather big,
+  you can navigate the file using the TTOP, TMID and TBOT strings
+-->
+<div id="main-page">
+
+<div id="go-left-pos">
+  <a href="#" class="pos-button-link">
+    <div class="pos-button" id="pos-button-left"></div>
+  </a>
+</div>
+<div id="go-right-pos">
+  <a href="#" class="pos-button-link">
+    <div class="pos-button" id="pos-button-right"></div>
+  </a>
+</div>
+<div id="go-up-pos">
+  <a href="#" class="pos-button-link">
+    <div class="pos-button" id="pos-button-up"></div>
+  </a>
+</div>
+
+  <div id="board">
+    <div class="rowdiv">
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+    </div>
+    <div class="rowdiv">
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+    </div>
+    <div class="rowdiv">
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+    </div>
+    <div class="rowdiv">
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+    </div>
+    <div class="rowdiv">
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+    </div>
+    <div class="rowdiv">
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+    </div>
+    <div class="rowdiv">
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+    </div>
+    <div class="rowdiv">
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+    </div>
+    <div class="rowdiv">
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+    </div>
+    <div class="rowdiv">
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+    </div>
+    <div class="rowdiv">
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+    </div>
+    <div class="rowdiv">
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+    </div>
+    <div class="rowdiv">
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+    </div>
+    <div class="rowdiv">
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+    </div>
+    <div class="rowdiv">
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+    </div>
+    <div class="rowdiv">
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+      <div class="coldiv">
+        <div class="colordiv">
+        </div>
+      </div>
+    </div>
+  </div>
+
+<div id="go-down-pos">
+  <a href="#" class="pos-button-link">
+    <div class="pos-button" id="pos-button-down"></div>
+  </a>
+</div>
+
+</div>
+
+<!-- TMID
+  left pane is a fixed position div at the left side,
+  it contains the figures that can be placed on the main board
+-->
+<div id="left-pane">
+
+<div class="unit-group">
+
+  <div class="unit-group-title" id="title-military">Military</div>
+  <div class="unit-group-board">
+
+  <div class="unit-square" id="unit-human-bowman">
+    <div>
+      <img draggable="true" class="unit-image" id="human-bowman"
+           src="units/humans/bowman.png" />
+    </div>
+    <div class="unit-name">Bowman</div>
+  </div>
+  <div class="unit-square" id="unit-human-duelist">
+    <div>
+      <img draggable="true" class="unit-image" id="human-duelist"
+           src="units/humans/duelist.png" />
+    </div>
+    <div class="unit-name">Duelist</div>
+  </div>
+  <div class="unit-square" id="unit-human-fencer">
+    <div>
+      <img draggable="true" class="unit-image" id="human-fencer"
+           src="units/humans/fencer.png" />
+    </div>
+    <div class="unit-name">Fencer</div>
+  </div>
+  <div class="unit-square" id="unit-human-general">
+    <div>
+      <img draggable="true" class="unit-image" id="human-general"
+           src="units/humans/general.png" />
+    </div>
+    <div class="unit-name">General</div>
+  </div>
+  <div class="unit-square" id="unit-human-halberdier">
+    <div>
+      <img draggable="true" class="unit-image" id="human-halberdier"
+           src="units/humans/halberdier.png" />
+    </div>
+    <div class="unit-name">Halberdier</div>
+  </div>
+  <div class="unit-square" id="unit-human-heavy-infantry">
+    <div>
+      <img draggable="true" class="unit-image" id="human-heavy-infantry"
+           src="units/humans/heavy-infantry.png" />
+    </div>
+    <div class="unit-name">Heavy Infantry</div>
+  </div>
+  <div class="unit-square" id="unit-human-javelineer">
+    <div>
+      <img draggable="true" class="unit-image" id="human-javelineer"
+           src="units/humans/javelineer.png" />
+    </div>
+    <div class="unit-name">Javelineer</div>
+  </div>
+  <div class="unit-square" id="unit-human-lieutenant">
+    <div>
+      <img draggable="true" class="unit-image" id="human-lieutenant"
+           src="units/humans/lieutenant.png" />
+    </div>
+    <div class="unit-name">Lieutenant</div>
+  </div>
+  <div class="unit-square" id="unit-human-longbowman">
+    <div>
+      <img draggable="true" class="unit-image" id="human-longbowman"
+           src="units/humans/longbowman.png" />
+    </div>
+    <div class="unit-name">Longbowman</div>
+  </div>
+  <div class="unit-square" id="unit-human-marshal">
+    <div>
+      <img draggable="true" class="unit-image" id="human-marshal"
+           src="units/humans/marshal.png" />
+    </div>
+    <div class="unit-name">Marshal</div>
+  </div>
+  <div class="unit-square" id="unit-human-master-at-arms">
+    <div>
+      <img draggable="true" class="unit-image" id="human-master-at-arms"
+           src="units/humans/master-at-arms.png" />
+    </div>
+    <div class="unit-name">Master at Arms</div>
+  </div>
+  <div class="unit-square" id="unit-human-master-bowman">
+    <div>
+      <img draggable="true" class="unit-image" id="human-master-bowman"
+           src="units/humans/master-bowman.png" />
+    </div>
+    <div class="unit-name">Master Bowman</div>
+  </div>
+  <div class="unit-square" id="unit-human-mauler">
+    <div>
+      <img draggable="true" class="unit-image" id="human-mauler"
+           src="units/humans/mauler.png" />
+    </div>
+    <div class="unit-name">Mauler</div>
+  </div>
+  <div class="unit-square" id="unit-human-peasant">
+    <div>
+      <img draggable="true" class="unit-image" id="human-peasant"
+           src="units/humans/peasant.png" />
+    </div>
+    <div class="unit-name">Peasant</div>
+  </div>
+  <div class="unit-square" id="unit-human-pikeman">
+    <div>
+      <img draggable="true" class="unit-image" id="human-pikeman"
+           src="units/humans/pikeman.png" />
+    </div>
+    <div class="unit-name">Pikeman</div>
+  </div>
+  <div class="unit-square" id="unit-human-royal-guard">
+    <div>
+      <img draggable="true" class="unit-image" id="human-royal-guard"
+           src="units/humans/royal-guard.png" />
+    </div>
+    <div class="unit-name">Royal Guard</div>
+  </div>
+  <div class="unit-square" id="unit-human-royal-warrior">
+    <div>
+      <img draggable="true" class="unit-image" id="human-royal-warrior"
+           src="units/humans/royal-warrior.png" />
+    </div>
+    <div class="unit-name">Royal Warrior</div>
+  </div>
+  <div class="unit-square" id="unit-human-sergeant">
+    <div>
+      <img draggable="true" class="unit-image" id="human-sergeant"
+           src="units/humans/sergeant.png" />
+    </div>
+    <div class="unit-name">Sergeant</div>
+  </div>
+  <div class="unit-square" id="unit-human-shock-trooper">
+    <div>
+      <img draggable="true" class="unit-image" id="human-shock-trooper"
+           src="units/humans/shock-trooper.png" />
+    </div>
+    <div class="unit-name">Shock Trooper</div>
+  </div>
+  <div class="unit-square" id="unit-human-spearman">
+    <div>
+      <img draggable="true" class="unit-image" id="human-spearman"
+           src="units/humans/spearman.png" />
+    </div>
+    <div class="unit-name">Spearman</div>
+  </div>
+  <div class="unit-square" id="unit-human-swordsman">
+    <div>
+      <img draggable="true" class="unit-image" id="human-swordsman"
+           src="units/humans/swordsman.png" />
+    </div>
+    <div class="unit-name">Swordsman</div>
+  </div>
+  <div class="unit-square" id="unit-human-woodsman">
+    <div>
+      <img draggable="true" class="unit-image" id="human-woodsman"
+           src="units/humans/woodsman.png" />
+    </div>
+    <div class="unit-name">Woodsman</div>
+  </div>
+
+  </div>
+
+  <div class="unit-group-title" id="title-outlaws">Outlaws</div>
+  <div class="unit-group-board">
+
+  <div class="unit-square" id="unit-outlaw-assassin-f">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-assassin-f"
+           src="units/outlaws/assassin-f.png" />
+    </div>
+    <div class="unit-name">Assassin (F)</div>
+  </div>
+  <div class="unit-square" id="unit-outlaw-assassin-m">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-assassin-m"
+           src="units/outlaws/assassin-m.png" />
+    </div>
+    <div class="unit-name">Assassin (M)</div>
+  </div>
+  <div class="unit-square" id="unit-outlaw-bandit">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-bandit"
+           src="units/outlaws/bandit.png" />
+    </div>
+    <div class="unit-name">Bandit</div>
+  </div>
+  <div class="unit-square" id="unit-outlaw-highwayman">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-highwayman"
+           src="units/outlaws/highwayman.png" />
+    </div>
+    <div class="unit-name">Highwayman</div>
+  </div>
+  <div class="unit-square" id="unit-outlaw-footpad-f">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-footpad-f"
+           src="units/outlaws/footpad-f.png" />
+    </div>
+    <div class="unit-name">Footpad (F)</div>
+  </div>
+  <div class="unit-square" id="unit-outlaw-footpad-m">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-footpad-m"
+           src="units/outlaws/footpad-m.png" />
+    </div>
+    <div class="unit-name">Footpad (M)</div>
+  </div>
+  <div class="unit-square" id="unit-outlaw-fugitive-f">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-fugitive-f"
+           src="units/outlaws/fugitive-f.png" />
+    </div>
+    <div class="unit-name">Fugitive (F)</div>
+  </div>
+  <div class="unit-square" id="unit-outlaw-fugitive-m">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-fugitive-m"
+           src="units/outlaws/fugitive-m.png" />
+    </div>
+    <div class="unit-name">Fugitive (M)</div>
+  </div>
+  <div class="unit-square" id="unit-outlaw-huntsman">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-huntsman"
+           src="units/outlaws/huntsman.png" />
+    </div>
+    <div class="unit-name">Huntsman</div>
+  </div>
+  <div class="unit-square" id="unit-outlaw-poacher">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-poacher"
+           src="units/outlaws/poacher.png" />
+    </div>
+    <div class="unit-name">Poacher</div>
+  </div>
+  <div class="unit-square" id="unit-outlaw-outlaw-f">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-outlaw-f"
+           src="units/outlaws/outlaw-f.png" />
+    </div>
+    <div class="unit-name">Outlaw (F)</div>
+  </div>
+  <div class="unit-square" id="unit-outlaw-outlaw-m">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-outlaw-m"
+           src="units/outlaws/outlaw-m.png" />
+    </div>
+    <div class="unit-name">Outlaw (M)</div>
+  </div>
+  <div class="unit-square" id="unit-outlaw-ranger">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-ranger"
+           src="units/outlaws/ranger.png" />
+    </div>
+    <div class="unit-name">Ranger</div>
+  </div>
+  <div class="unit-square" id="unit-outlaw-ruffian">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-ruffian"
+           src="units/outlaws/ruffian.png" />
+    </div>
+    <div class="unit-name">Ruffian</div>
+  </div>
+  <div class="unit-square" id="unit-outlaw-rogue-f">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-rogue-f"
+           src="units/outlaws/rogue-f.png" />
+    </div>
+    <div class="unit-name">Rogue (F)</div>
+  </div>
+  <div class="unit-square" id="unit-outlaw-rogue-m">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-rogue-m"
+           src="units/outlaws/rogue-m.png" />
+    </div>
+    <div class="unit-name">Rogue (M)</div>
+  </div>
+  <div class="unit-square" id="unit-outlaw-thief-f">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-thief-f"
+           src="units/outlaws/thief-f.png" />
+    </div>
+    <div class="unit-name">Thief (F)</div>
+  </div>
+  <div class="unit-square" id="unit-outlaw-thief-m">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-thief-m"
+           src="units/outlaws/thief-m.png" />
+    </div>
+    <div class="unit-name">Thief (M)</div>
+  </div>
+  <div class="unit-square" id="unit-outlaw-thug">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-thug"
+           src="units/outlaws/thug.png" />
+    </div>
+    <div class="unit-name">Thug</div>
+  </div>
+  <div class="unit-square" id="unit-outlaw-trapper">
+    <div>
+      <img draggable="true" class="unit-image" id="outlaw-trapper"
+           src="units/outlaws/trapper.png" />
+    </div>
+    <div class="unit-name">Trapper</div>
+  </div>
+
+  </div>
+
+  <div class="unit-group-title" id="title-dwarves">Dwarves</div>
+  <div class="unit-group-board">
+
+  <div class="unit-square" id="unit-dwarf-arcanister">
+    <div>
+      <img draggable="true" class="unit-image" id="dwarf-arcanister"
+           src="units/dwarves/arcanister.png" />
+    </div>
+    <div class="unit-name">Arcanister</div>
+  </div>
+  <div class="unit-square" id="unit-dwarf-berserker">
+    <div>
+      <img draggable="true" class="unit-image" id="dwarf-berserker"
+           src="units/dwarves/berserker.png" />
+    </div>
+    <div class="unit-name">Berserker</div>
+  </div>
+  <div class="unit-square" id="unit-dwarf-dragonguard">
+    <div>
+      <img draggable="true" class="unit-image" id="dwarf-dragonguard"
+           src="units/dwarves/dragonguard.png" />
+    </div>
+    <div class="unit-name">Dragonguard</div>
+  </div>
+  <div class="unit-square" id="unit-dwarf-explorer">
+    <div>
+      <img draggable="true" class="unit-image" id="dwarf-explorer"
+           src="units/dwarves/explorer.png" />
+    </div>
+    <div class="unit-name">Explorer</div>
+  </div>
+  <div class="unit-square" id="unit-dwarf-fighter">
+    <div>
+      <img draggable="true" class="unit-image" id="dwarf-fighter"
+           src="units/dwarves/fighter.png" />
+    </div>
+    <div class="unit-name">Fighter</div>
+  </div>
+  <div class="unit-square" id="unit-dwarf-gryphon-master">
+    <div>
+      <img draggable="true" class="unit-image" id="dwarf-gryphon-master"
+           src="units/dwarves/gryphon-master.png" />
+    </div>
+    <div class="unit-name">Gryphon Master</div>
+  </div>
+  <div class="unit-square" id="unit-dwarf-gryphon-rider">
+    <div>
+      <img draggable="true" class="unit-image" id="dwarf-gryphon-rider"
+           src="units/dwarves/gryphon-rider.png" />
+    </div>
+    <div class="unit-name">Gryphon Rider</div>
+  </div>
+  <div class="unit-square" id="unit-dwarf-guard">
+    <div>
+      <img draggable="true" class="unit-image" id="dwarf-guard"
+           src="units/dwarves/guard.png" />
+    </div>
+    <div class="unit-name">Guard</div>
+  </div>
+  <div class="unit-square" id="unit-dwarf-lord">
+    <div>
+      <img draggable="true" class="unit-image" id="dwarf-lord"
+           src="units/dwarves/lord.png" />
+    </div>
+    <div class="unit-name">Lord</div>
+  </div>
+  <div class="unit-square" id="unit-dwarf-pathfinder">
+    <div>
+      <img draggable="true" class="unit-image" id="dwarf-pathfinder"
+           src="units/dwarves/pathfinder.png" />
+    </div>
+    <div class="unit-name">Pathfinder</div>
+  </div>
+  <div class="unit-square" id="unit-dwarf-runemaster">
+    <div>
+      <img draggable="true" class="unit-image" id="dwarf-runemaster"
+           src="units/dwarves/runemaster.png" />
+    </div>
+    <div class="unit-name">Runemaster</div>
+  </div>
+  <div class="unit-square" id="unit-dwarf-runesmith">
+    <div>
+      <img draggable="true" class="unit-image" id="dwarf-runesmith"
+           src="units/dwarves/runesmith.png" />
+    </div>
+    <div class="unit-name">Runesmith</div>
+  </div>
+  <div class="unit-square" id="unit-dwarf-scout">
+    <div>
+      <img draggable="true" class="unit-image" id="dwarf-scout"
+           src="units/dwarves/scout.png" />
+    </div>
+    <div class="unit-name">Scout</div>
+  </div>
+  <div class="unit-square" id="unit-dwarf-sentinel">
+    <div>
+      <img draggable="true" class="unit-image" id="dwarf-sentinel"
+           src="units/dwarves/sentinel.png" />
+    </div>
+    <div class="unit-name">Sentinel</div>
+  </div>
+  <div class="unit-square" id="unit-dwarf-stalwart">
+    <div>
+      <img draggable="true" class="unit-image" id="dwarf-stalwart"
+           src="units/dwarves/stalwart.png" />
+    </div>
+    <div class="unit-name">Stalwart</div>
+  </div>
+  <div class="unit-square" id="unit-dwarf-steelclad">
+    <div>
+      <img draggable="true" class="unit-image" id="dwarf-steelclad"
+           src="units/dwarves/steelclad.png" />
+    </div>
+    <div class="unit-name">Steelclad</div>
+  </div>
+  <div class="unit-square" id="unit-dwarf-thunderer">
+    <div>
+      <img draggable="true" class="unit-image" id="dwarf-thunderer"
+           src="units/dwarves/thunderer.png" />
+    </div>
+    <div class="unit-name">Thunderer</div>
+  </div>
+  <div class="unit-square" id="unit-dwarf-thunderguard">
+    <div>
+      <img draggable="true" class="unit-image" id="dwarf-thunderguard"
+           src="units/dwarves/thunderguard.png" />
+    </div>
+    <div class="unit-name">Thunderguard</div>
+  </div>
+  <div class="unit-square" id="unit-dwarf-ulfserker">
+    <div>
+      <img draggable="true" class="unit-image" id="dwarf-ulfserker"
+           src="units/dwarves/ulfserker.png" />
+    </div>
+    <div class="unit-name">Ulfserker</div>
+  </div>
+
+  </div>
+
+  <div class="unit-group-title" id="title-elves">Elves</div>
+  <div class="unit-group-board">
+
+  <div class="unit-square" id="unit-elf-archer-f">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-archer-f"
+           src="units/elves/archer-f.png" />
+    </div>
+    <div class="unit-name">Archer (F)</div>
+  </div>
+  <div class="unit-square" id="unit-elf-archer-m">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-archer-m"
+           src="units/elves/archer-m.png" />
+    </div>
+    <div class="unit-name">Archer (M)</div>
+  </div>
+  <div class="unit-square" id="unit-elf-avenger-f">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-avenger-f"
+           src="units/elves/avenger-f.png" />
+    </div>
+    <div class="unit-name">Avenger (F)</div>
+  </div>
+  <div class="unit-square" id="unit-elf-avenger-m">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-avenger-m"
+           src="units/elves/avenger-m.png" />
+    </div>
+    <div class="unit-name">Avenger (M)</div>
+  </div>
+  <div class="unit-square" id="unit-elf-captain">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-captain"
+           src="units/elves/captain.png" />
+    </div>
+    <div class="unit-name">Captain</div>
+  </div>
+  <div class="unit-square" id="unit-elf-champion">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-champion"
+           src="units/elves/champion.png" />
+    </div>
+    <div class="unit-name">Champion</div>
+  </div>
+  <div class="unit-square" id="unit-elf-druid">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-druid"
+           src="units/elves/druid.png" />
+    </div>
+    <div class="unit-name">Druid</div>
+  </div>
+  <div class="unit-square" id="unit-elf-enchantress">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-enchantress"
+           src="units/elves/enchantress.png" />
+    </div>
+    <div class="unit-name">Enchantress</div>
+  </div>
+  <div class="unit-square" id="unit-elf-fighter">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-fighter"
+           src="units/elves/fighter.png" />
+    </div>
+    <div class="unit-name">Fighter</div>
+  </div>
+  <div class="unit-square" id="unit-elf-hero">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-hero"
+           src="units/elves/hero.png" />
+    </div>
+    <div class="unit-name">Hero</div>
+  </div>
+  <div class="unit-square" id="unit-elf-high-lord">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-high-lord"
+           src="units/elves/high-lord.png" />
+    </div>
+    <div class="unit-name">High Lord</div>
+  </div>
+  <div class="unit-square" id="unit-elf-lady">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-lady"
+           src="units/elves/lady.png" />
+    </div>
+    <div class="unit-name">Lady</div>
+  </div>
+  <div class="unit-square" id="unit-elf-lord">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-lord"
+           src="units/elves/lord.png" />
+    </div>
+    <div class="unit-name">Lord</div>
+  </div>
+  <div class="unit-square" id="unit-elf-marshal">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-marshal"
+           src="units/elves/marshal.png" />
+    </div>
+    <div class="unit-name">Marshal</div>
+  </div>
+  <div class="unit-square" id="unit-elf-marksman-f">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-marksman-f"
+           src="units/elves/marksman-f.png" />
+    </div>
+    <div class="unit-name">Marksman (F)</div>
+  </div>
+  <div class="unit-square" id="unit-elf-marksman-m">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-marksman-m"
+           src="units/elves/marksman-m.png" />
+    </div>
+    <div class="unit-name">Marksman (M)</div>
+  </div>
+  <div class="unit-square" id="unit-elf-ranger-f">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-ranger-f"
+           src="units/elves/ranger-f.png" />
+    </div>
+    <div class="unit-name">Ranger (F)</div>
+  </div>
+  <div class="unit-square" id="unit-elf-ranger-m">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-ranger-m"
+           src="units/elves/ranger-m.png" />
+    </div>
+    <div class="unit-name">Ranger (M)</div>
+  </div>
+  <div class="unit-square" id="unit-elf-shaman">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-shaman"
+           src="units/elves/shaman.png" />
+    </div>
+    <div class="unit-name">Shaman</div>
+  </div>
+  <div class="unit-square" id="unit-elf-shyde">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-shyde"
+           src="units/elves/shyde.png" />
+    </div>
+    <div class="unit-name">Shyde</div>
+  </div>
+  <div class="unit-square" id="unit-elf-sharpshooter-f">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-sharpshooter-f"
+           src="units/elves/sharpshooter-f.png" />
+    </div>
+    <div class="unit-name">Sharpshooter (F)</div>
+  </div>
+  <div class="unit-square" id="unit-elf-sharpshooter-m">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-sharpshooter-m"
+           src="units/elves/sharpshooter-m.png" />
+    </div>
+    <div class="unit-name">Sharpshooter (M)</div>
+  </div>
+  <div class="unit-square" id="unit-elf-sorceress">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-sorceress"
+           src="units/elves/sorceress.png" />
+    </div>
+    <div class="unit-name">Sorceress</div>
+  </div>
+  <div class="unit-square" id="unit-elf-sylph">
+    <div>
+      <img draggable="true" class="unit-image" id="elf-sylph"
+           src="units/elves/sylph.png" />
+    </div>
+    <div class="unit-name">Sylph</div>
+  </div>
+
+  </div>
+
+  <div class="unit-group-title" id="title-goblinoids">Goblinoids</div>
+  <div class="unit-group-board">
+
+  <div class="unit-square" id="unit-gob-goblin-impaler">
+    <div>
+      <img draggable="true" class="unit-image" id="gob-goblin-impaler"
+           src="units/goblinoids/goblin-impaler.png" />
+    </div>
+    <div class="unit-name">Goblin Impaler</div>
+  </div>
+  <div class="unit-square" id="unit-gob-goblin-rouser">
+    <div>
+      <img draggable="true" class="unit-image" id="gob-goblin-rouser"
+           src="units/goblinoids/goblin-rouser.png" />
+    </div>
+    <div class="unit-name">Goblin Rouser</div>
+  </div>
+  <div class="unit-square" id="unit-gob-goblin-spearman">
+    <div>
+      <img draggable="true" class="unit-image" id="gob-goblin-spearman"
+           src="units/goblinoids/goblin-spearman.png" />
+    </div>
+    <div class="unit-name">Goblin Spearman</div>
+  </div>
+  <div class="unit-square" id="unit-gob-ogre">
+    <div>
+      <img draggable="true" class="unit-image" id="gob-ogre"
+           src="units/goblinoids/ogre.png" />
+    </div>
+    <div class="unit-name">Ogre</div>
+  </div>
+  <div class="unit-square" id="unit-gob-orc-archer">
+    <div>
+      <img draggable="true" class="unit-image" id="gob-orc-archer"
+           src="units/goblinoids/orc-archer.png" />
+    </div>
+    <div class="unit-name">Orc Archer</div>
+  </div>
+  <div class="unit-square" id="unit-gob-orc-assassin">
+    <div>
+      <img draggable="true" class="unit-image" id="gob-orc-assassin"
+           src="units/goblinoids/orc-assassin.png" />
+    </div>
+    <div class="unit-name">Orc Assassin</div>
+  </div>
+  <div class="unit-square" id="unit-gob-orc-crossbowman">
+    <div>
+      <img draggable="true" class="unit-image" id="gob-orc-crossbowman"
+           src="units/goblinoids/orc-crossbowman.png" />
+    </div>
+    <div class="unit-name">Orc Crossbowman</div>
+  </div>
+  <div class="unit-square" id="unit-gob-orc-grunt">
+    <div>
+      <img draggable="true" class="unit-image" id="gob-orc-grunt"
+           src="units/goblinoids/orc-grunt.png" />
+    </div>
+    <div class="unit-name">Orc Grunt</div>
+  </div>
+  <div class="unit-square" id="unit-gob-orc-leader">
+    <div>
+      <img draggable="true" class="unit-image" id="gob-orc-leader"
+           src="units/goblinoids/orc-leader.png" />
+    </div>
+    <div class="unit-name">Orc Leader</div>
+  </div>
+  <div class="unit-square" id="unit-gob-orc-ruler">
+    <div>
+      <img draggable="true" class="unit-image" id="gob-orc-ruler"
+           src="units/goblinoids/orc-ruler.png" />
+    </div>
+    <div class="unit-name">Orc Ruler</div>
+  </div>
+  <div class="unit-square" id="unit-gob-orc-slayer">
+    <div>
+      <img draggable="true" class="unit-image" id="gob-orc-slayer"
+           src="units/goblinoids/orc-slayer.png" />
+    </div>
+    <div class="unit-name">Orc Slayer</div>
+  </div>
+  <div class="unit-square" id="unit-gob-orc-slurbow">
+    <div>
+      <img draggable="true" class="unit-image" id="gob-orc-slurbow"
+           src="units/goblinoids/orc-slurbow.png" />
+    </div>
+    <div class="unit-name">Orc Slurbow</div>
+  </div>
+  <div class="unit-square" id="unit-gob-orc-sovereign">
+    <div>
+      <img draggable="true" class="unit-image" id="gob-orc-sovereign"
+           src="units/goblinoids/orc-sovereign.png" />
+    </div>
+    <div class="unit-name">Orc Sovereign</div>
+  </div>
+  <div class="unit-square" id="unit-gob-orc-warlord">
+    <div>
+      <img draggable="true" class="unit-image" id="gob-orc-warlord"
+           src="units/goblinoids/orc-warlord.png" />
+    </div>
+    <div class="unit-name">Orc Warlord</div>
+  </div>
+  <div class="unit-square" id="unit-gob-orc-warrior">
+    <div>
+      <img draggable="true" class="unit-image" id="gob-orc-warrior"
+           src="units/goblinoids/orc-warrior.png" />
+    </div>
+    <div class="unit-name">Orc Warrior</div>
+  </div>
+  <div class="unit-square" id="unit-gob-young-ogre">
+    <div>
+      <img draggable="true" class="unit-image" id="gob-young-ogre"
+           src="units/goblinoids/young-ogre.png" />
+    </div>
+    <div class="unit-name">Young Ogre</div>
+  </div>
+
+  </div>
+
+  <div class="unit-group-title" id="title-mages">Mages</div>
+  <div class="unit-group-board">
+
+  <div class="unit-square" id="unit-mages-arch-mage-f">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-arch-mage-f"
+           src="units/mages/arch-mage-f.png" />
+    </div>
+    <div class="unit-name">Arch Mage (F)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-arch-mage-m">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-arch-mage-m"
+           src="units/mages/arch-mage-m.png" />
+    </div>
+    <div class="unit-name">Arch Mage (M)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-cleric-f">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-cleric-f"
+           src="units/mages/cleric-f.png" />
+    </div>
+    <div class="unit-name">Cleric (F)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-cleric-m">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-cleric-m"
+           src="units/mages/cleric-m.png" />
+    </div>
+    <div class="unit-name">Cleric (M)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-dark-adept-f">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-dark-adept-f"
+           src="units/mages/dark-adept-f.png" />
+    </div>
+    <div class="unit-name">Dark Adept (F)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-dark-adept-m">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-dark-adept-m"
+           src="units/mages/dark-adept-m.png" />
+    </div>
+    <div class="unit-name">Dark Adept (M)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-dark-sorcerer-f">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-dark-sorcerer-f"
+           src="units/mages/dark-sorcerer-f.png" />
+    </div>
+    <div class="unit-name">Dark Sorcerer (F)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-dark-sorcerer-m">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-dark-sorcerer-m"
+           src="units/mages/dark-sorcerer-m.png" />
+    </div>
+    <div class="unit-name">Dark Sorcerer (M)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-great-mage-f">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-great-mage-f"
+           src="units/mages/great-mage-f.png" />
+    </div>
+    <div class="unit-name">Great Mage (F)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-great-mage-m">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-great-mage-m"
+           src="units/mages/great-mage-m.png" />
+    </div>
+    <div class="unit-name">Great Mage (M)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-mage-f">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-mage-f"
+           src="units/mages/mage-f.png" />
+    </div>
+    <div class="unit-name">Mage (F)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-mage-m">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-mage-m"
+           src="units/mages/mage-m.png" />
+    </div>
+    <div class="unit-name">Mage (M)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-necromancer-f">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-necromancer-f"
+           src="units/mages/necromancer-f.png" />
+    </div>
+    <div class="unit-name">Necromancer (F)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-necromancer-m">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-necromancer-m"
+           src="units/mages/necromancer-m.png" />
+    </div>
+    <div class="unit-name">Necromancer (M)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-red-mage-f">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-red-mage-f"
+           src="units/mages/red-mage-f.png" />
+    </div>
+    <div class="unit-name">Red Mage (F)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-red-mage-m">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-red-mage-m"
+           src="units/mages/red-mage-m.png" />
+    </div>
+    <div class="unit-name">Red Mage (M)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-silver-mage-f">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-silver-mage-f"
+           src="units/mages/silver-mage-f.png" />
+    </div>
+    <div class="unit-name">Silver Mage (F)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-silver-mage-m">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-silver-mage-m"
+           src="units/mages/silver-mage-m.png" />
+    </div>
+    <div class="unit-name">Silver Mage (M)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-white-mage-f">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-white-mage-f"
+           src="units/mages/white-mage-f.png" />
+    </div>
+    <div class="unit-name">White Mage (F)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-white-mage-m">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-white-mage-m"
+           src="units/mages/white-mage-m.png" />
+    </div>
+    <div class="unit-name">White Mage (M)</div>
+  </div>
+  <div class="unit-square" id="unit-mages-ancient-lich">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-ancient-lich"
+           src="units/mages/ancient-lich.png" />
+    </div>
+    <div class="unit-name">Ancient Lich</div>
+  </div>
+  <div class="unit-square" id="unit-mages-lich">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-lich"
+           src="units/mages/lich.png" />
+    </div>
+    <div class="unit-name">Lich</div>
+  </div>
+  <div class="unit-square" id="unit-mages-elder-mage">
+    <div>
+      <img draggable="true" class="unit-image" id="mages-elder-mage"
+           src="units/mages/elder-mage.png" />
+    </div>
+    <div class="unit-name">Elder Mage</div>
+  </div>
+
+  </div>
+
+  <div class="unit-group-title" id="title-undead">Undead</div>
+  <div class="unit-group-board">
+
+  <div class="unit-square" id="unit-undead-banebow">
+    <div>
+      <img draggable="true" class="unit-image" id="undead-banebow"
+           src="units/undead/banebow.png" />
+    </div>
+    <div class="unit-name">Banebow</div>
+  </div>
+  <div class="unit-square" id="unit-undead-bone-shooter">
+    <div>
+      <img draggable="true" class="unit-image" id="undead-bone-shooter"
+           src="units/undead/bone-shooter.png" />
+    </div>
+    <div class="unit-name">Bone Shooter</div>
+  </div>
+  <div class="unit-square" id="unit-undead-death-knight">
+    <div>
+      <img draggable="true" class="unit-image" id="undead-death-knight"
+           src="units/undead/death-knight.png" />
+    </div>
+    <div class="unit-name">Death Knight</div>
+  </div>
+  <div class="unit-square" id="unit-undead-deathblade">
+    <div>
+      <img draggable="true" class="unit-image" id="undead-deathblade"
+           src="units/undead/deathblade.png" />
+    </div>
+    <div class="unit-name">Deathblade</div>
+  </div>
+  <div class="unit-square" id="unit-undead-draug">
+    <div>
+      <img draggable="true" class="unit-image" id="undead-draug"
+           src="units/undead/draug.png" />
+    </div>
+    <div class="unit-name">Draug</div>
+  </div>
+  <div class="unit-square" id="unit-undead-ghast">
+    <div>
+      <img draggable="true" class="unit-image" id="undead-ghast"
+           src="units/undead/ghast.png" />
+    </div>
+    <div class="unit-name">Ghast</div>
+  </div>
+  <div class="unit-square" id="unit-undead-ghost">
+    <div>
+      <img draggable="true" class="unit-image" id="undead-ghost"
+           src="units/undead/ghost.png" />
+    </div>
+    <div class="unit-name">Ghost</div>
+  </div>
+  <div class="unit-square" id="unit-undead-ghoul">
+    <div>
+      <img draggable="true" class="unit-image" id="undead-ghoul"
+           src="units/undead/ghoul.png" />
+    </div>
+    <div class="unit-name">Ghoul</div>
+  </div>
+  <div class="unit-square" id="unit-undead-necrophage">
+    <div>
+      <img draggable="true" class="unit-image" id="undead-necrophage"
+           src="units/undead/necrophage.png" />
+    </div>
+    <div class="unit-name">Necrophage</div>
+  </div>
+  <div class="unit-square" id="unit-undead-nightgaunt">
+    <div>
+      <img draggable="true" class="unit-image" id="undead-nightgaunt"
+           src="units/undead/nightgaunt.png" />
+    </div>
+    <div class="unit-name">Nightgaunt</div>
+  </div>
+  <div class="unit-square" id="unit-undead-revenant">
+    <div>
+      <img draggable="true" class="unit-image" id="undead-revenant"
+           src="units/undead/revenant.png" />
+    </div>
+    <div class="unit-name">Revenant</div>
+  </div>
+  <div class="unit-square" id="unit-undead-shadow">
+    <div>
+      <img draggable="true" class="unit-image" id="undead-shadow"
+           src="units/undead/shadow.png" />
+    </div>
+    <div class="unit-name">Shadow</div>
+  </div>
+  <div class="unit-square" id="unit-undead-skeleton">
+    <div>
+      <img draggable="true" class="unit-image" id="undead-skeleton"
+           src="units/undead/skeleton.png" />
+    </div>
+    <div class="unit-name">Skeleton</div>
+  </div>
+  <div class="unit-square" id="unit-undead-skeleton-archer">
+    <div>
+      <img draggable="true" class="unit-image" id="undead-skeleton-archer"
+           src="units/undead/skeleton-archer.png" />
+    </div>
+    <div class="unit-name">Skeleton Archer</div>
+  </div>
+  <div class="unit-square" id="unit-undead-spectre">
+    <div>
+      <img draggable="true" class="unit-image" id="undead-spectre"
+           src="units/undead/spectre.png" />
+    </div>
+    <div class="unit-name">Spectre</div>
+  </div>
+  <div class="unit-square" id="unit-undead-wraith">
+    <div>
+      <img draggable="true" class="unit-image" id="undead-wraith"
+           src="units/undead/wraith.png" />
+    </div>
+    <div class="unit-name">Wraith</div>
+  </div>
+
+  </div>
+
+  <div class="unit-group-title" id="title-zombies">Zombies</div>
+  <div class="unit-group-board">
+
+  <div class="unit-square" id="unit-zombie-zombie">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-zombie"
+           src="units/zombies/zombie.png" />
+    </div>
+    <div class="unit-name">Zombie</div>
+  </div>
+  <div class="unit-square" id="unit-zombie-soulless">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-soulless"
+           src="units/zombies/soulless.png" />
+    </div>
+    <div class="unit-name">Soulless</div>
+  </div>
+  <div class="unit-square" id="unit-zombie-zombie-bat">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-zombie-bat"
+           src="units/zombies/zombie-bat.png" />
+    </div>
+    <div class="unit-name">Zombie Bat</div>
+  </div>
+  <div class="unit-square" id="unit-zombie-soulless-bat">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-soulless-bat"
+           src="units/zombies/soulless-bat.png" />
+    </div>
+    <div class="unit-name">Soulless Bat</div>
+  </div>
+  <div class="unit-square" id="unit-zombie-zombie-drake">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-zombie-drake"
+           src="units/zombies/zombie-drake.png" />
+    </div>
+    <div class="unit-name">Zombie Drake</div>
+  </div>
+  <div class="unit-square" id="unit-zombie-soulless-drake">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-soulless-drake"
+           src="units/zombies/soulless-drake.png" />
+    </div>
+    <div class="unit-name">Soulless Drake</div>
+  </div>
+  <div class="unit-square" id="unit-zombie-zombie-dwarf">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-zombie-dwarf"
+           src="units/zombies/zombie-dwarf.png" />
+    </div>
+    <div class="unit-name">Zombie Dwarf</div>
+  </div>
+  <div class="unit-square" id="unit-zombie-soulless-dwarf">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-soulless-dwarf"
+           src="units/zombies/soulless-dwarf.png" />
+    </div>
+    <div class="unit-name">Soulless Dwarf</div>
+  </div>
+  <div class="unit-square" id="unit-zombie-zombie-goblin">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-zombie-goblin"
+           src="units/zombies/zombie-goblin.png" />
+    </div>
+    <div class="unit-name">Zombie Goblin</div>
+  </div>
+  <div class="unit-square" id="unit-zombie-soulless-goblin">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-soulless-goblin"
+           src="units/zombies/soulless-goblin.png" />
+    </div>
+    <div class="unit-name">Soulless Goblin</div>
+  </div>
+  <div class="unit-square" id="unit-zombie-zombie-mounted">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-zombie-mounted"
+           src="units/zombies/zombie-mounted.png" />
+    </div>
+    <div class="unit-name">Zombie Mounted</div>
+  </div>
+  <div class="unit-square" id="unit-zombie-soulless-mounted">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-soulless-mounted"
+           src="units/zombies/soulless-mounted.png" />
+    </div>
+    <div class="unit-name">Soulless Mounted</div>
+  </div>
+  <div class="unit-square" id="unit-zombie-zombie-saurian">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-zombie-saurian"
+           src="units/zombies/zombie-saurian.png" />
+    </div>
+    <div class="unit-name">Zombie Saurian</div>
+  </div>
+  <div class="unit-square" id="unit-zombie-soulless-saurian">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-soulless-saurian"
+           src="units/zombies/soulless-saurian.png" />
+    </div>
+    <div class="unit-name">Soulless Saurian</div>
+  </div>
+  <div class="unit-square" id="unit-zombie-zombie-swimmer">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-zombie-swimmer"
+           src="units/zombies/zombie-swimmer.png" />
+    </div>
+    <div class="unit-name">Zombie Swimmer</div>
+  </div>
+  <div class="unit-square" id="unit-zombie-soulless-swimmer">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-soulless-swimmer"
+           src="units/zombies/soulless-swimmer.png" />
+    </div>
+    <div class="unit-name">Soulless Swimmer</div>
+  </div>
+  <div class="unit-square" id="unit-zombie-zombie-troll">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-zombie-troll"
+           src="units/zombies/zombie-troll.png" />
+    </div>
+    <div class="unit-name">Zombie Troll</div>
+  </div>
+  <div class="unit-square" id="unit-zombie-soulless-troll">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-soulless-troll"
+           src="units/zombies/soulless-troll.png" />
+    </div>
+    <div class="unit-name">Soulless Troll</div>
+  </div>
+  <div class="unit-square" id="unit-zombie-zombie-wose">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-zombie-wose"
+           src="units/zombies/zombie-wose.png" />
+    </div>
+    <div class="unit-name">Zombie Wose</div>
+  </div>
+  <div class="unit-square" id="unit-zombie-soulless-wose">
+    <div>
+      <img draggable="true" class="unit-image" id="zombie-soulless-wose"
+           src="units/zombies/soulless-wose.png" />
+    </div>
+    <div class="unit-name">Soulless Wose</div>
+  </div>
+
+  </div>
+
+  <div class="unit-group-title" id="title-creatures">Creatures</div>
+  <div class="unit-group-board">
+
+  <div class="unit-square" id="unit-creature-bat">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-bat"
+           src="units/creatures/bat.png" />
+    </div>
+    <div class="unit-name">Bat</div>
+  </div>
+  <div class="unit-square" id="unit-creature-cuttlefish">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-cuttlefish"
+           src="units/creatures/cuttlefish.png" />
+    </div>
+    <div class="unit-name">Cuttlefish</div>
+  </div>
+  <div class="unit-square" id="unit-creature-direwolf">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-direwolf"
+           src="units/creatures/direwolf.png" />
+    </div>
+    <div class="unit-name">Direwolf</div>
+  </div>
+  <div class="unit-square" id="unit-creature-dread-bat">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-dread-bat"
+           src="units/creatures/dread-bat.png" />
+    </div>
+    <div class="unit-name">Dread Bat</div>
+  </div>
+  <div class="unit-square" id="unit-creature-fire-ghost">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-fire-ghost"
+           src="units/creatures/fire-ghost.png" />
+    </div>
+    <div class="unit-name">Fire Ghost</div>
+  </div>
+  <div class="unit-square" id="unit-creature-giant-mudcrawler">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-giant-mudcrawler"
+           src="units/creatures/giant-mudcrawler.png" />
+    </div>
+    <div class="unit-name">Giant Mudcrawler</div>
+  </div>
+  <div class="unit-square" id="unit-creature-giant-rat">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-giant-rat"
+           src="units/creatures/giant-rat.png" />
+    </div>
+    <div class="unit-name">Giant Rat</div>
+  </div>
+  <div class="unit-square" id="unit-creature-giant-scorpion">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-giant-scorpion"
+           src="units/creatures/giant-scorpion.png" />
+    </div>
+    <div class="unit-name">Giant Scorpion</div>
+  </div>
+  <div class="unit-square" id="unit-creature-giant-spider">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-giant-spider"
+           src="units/creatures/giant-spider.png" />
+    </div>
+    <div class="unit-name">Giant Spider</div>
+  </div>
+  <div class="unit-square" id="unit-creature-gryphon">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-gryphon"
+           src="units/creatures/gryphon.png" />
+    </div>
+    <div class="unit-name">Gryphon</div>
+  </div>
+  <div class="unit-square" id="unit-creature-mudcrawler">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-mudcrawler"
+           src="units/creatures/mudcrawler.png" />
+    </div>
+    <div class="unit-name">Mudcrawler</div>
+  </div>
+  <div class="unit-square" id="unit-creature-sea-serpent">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-sea-serpent"
+           src="units/creatures/sea-serpent.png" />
+    </div>
+    <div class="unit-name">Sea Serpent</div>
+  </div>
+  <div class="unit-square" id="unit-creature-tentacle">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-tentacle"
+           src="units/creatures/tentacle.png" />
+    </div>
+    <div class="unit-name">Tentacle</div>
+  </div>
+  <div class="unit-square" id="unit-creature-troll-grunt">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-troll-grunt"
+           src="units/creatures/troll-grunt.png" />
+    </div>
+    <div class="unit-name">Troll Grunt</div>
+  </div>
+  <div class="unit-square" id="unit-creature-troll-hero">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-troll-hero"
+           src="units/creatures/troll-hero.png" />
+    </div>
+    <div class="unit-name">Troll Hero</div>
+  </div>
+  <div class="unit-square" id="unit-creature-troll-lobber">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-troll-lobber"
+           src="units/creatures/troll-lobber.png" />
+    </div>
+    <div class="unit-name">Troll Lobber</div>
+  </div>
+  <div class="unit-square" id="unit-creature-troll-shaman">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-troll-shaman"
+           src="units/creatures/troll-shaman.png" />
+    </div>
+    <div class="unit-name">Troll Shaman</div>
+  </div>
+  <div class="unit-square" id="unit-creature-troll-warrior">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-troll-warrior"
+           src="units/creatures/troll-warrior.png" />
+    </div>
+    <div class="unit-name">Troll Warrior</div>
+  </div>
+  <div class="unit-square" id="unit-creature-troll-whelp">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-troll-whelp"
+           src="units/creatures/troll-whelp.png" />
+    </div>
+    <div class="unit-name">Troll Whelp</div>
+  </div>
+  <div class="unit-square" id="unit-creature-water-serpent">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-water-serpent"
+           src="units/creatures/water-serpent.png" />
+    </div>
+    <div class="unit-name">Water Serpent</div>
+  </div>
+  <div class="unit-square" id="unit-creature-wolf">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-wolf"
+           src="units/creatures/wolf.png" />
+    </div>
+    <div class="unit-name">Wolf</div>
+  </div>
+  <div class="unit-square" id="unit-creature-wolf-great">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-wolf-great"
+           src="units/creatures/wolf-great.png" />
+    </div>
+    <div class="unit-name">Wolf (Great)</div>
+  </div>
+  <div class="unit-square" id="unit-creature-wose">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-wose"
+           src="units/creatures/wose.png" />
+    </div>
+    <div class="unit-name">Wose</div>
+  </div>
+  <div class="unit-square" id="unit-creature-wose-elder">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-wose-elder"
+           src="units/creatures/wose-elder.png" />
+    </div>
+    <div class="unit-name">Wose (Elder)</div>
+  </div>
+  <div class="unit-square" id="unit-creature-wose-ancient">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-wose-ancient"
+           src="units/creatures/wose-ancient.png" />
+    </div>
+    <div class="unit-name">Wose (Ancient)</div>
+  </div>
+  <div class="unit-square" id="unit-creature-yeti">
+    <div>
+      <img draggable="true" class="unit-image" id="creature-yeti"
+           src="units/creatures/yeti.png" />
+    </div>
+    <div class="unit-name">Yeti</div>
+  </div>
+
+  </div>
+
+  <div class="unit-group-title" id="title-misc">Miscellaneous</div>
+  <div class="unit-group-board">
+
+  <div class="unit-square" id="unit-misc-unknown-unit">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-unknown-unit"
+           src="units/misc/unknown-unit.png" />
+    </div>
+    <div class="unit-name">Unknown Unit</div>
+  </div>
+  <div class="unit-square" id="unit-misc-random-dice">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-random-dice"
+           src="units/misc/random-dice.png" />
+    </div>
+    <div class="unit-name">Random Dice</div>
+  </div>
+  <div class="unit-square" id="unit-misc-barrel">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-barrel"
+           src="units/misc/barrel.png" />
+    </div>
+    <div class="unit-name">Barrel</div>
+  </div>
+  <div class="unit-square" id="unit-misc-box">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-box"
+           src="units/misc/box.png" />
+    </div>
+    <div class="unit-name">Box</div>
+  </div>
+  <div class="unit-square" id="unit-misc-bones">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-bones"
+           src="units/misc/bones.png" />
+    </div>
+    <div class="unit-name">Bones</div>
+  </div>
+  <div class="unit-square" id="unit-misc-altar">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-altar"
+           src="units/misc/altar.png" />
+    </div>
+    <div class="unit-name">Altar</div>
+  </div>
+  <div class="unit-square" id="unit-misc-brazier">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-brazier"
+           src="units/misc/brazier.png" />
+    </div>
+    <div class="unit-name">Brazier</div>
+  </div>
+  <div class="unit-square" id="unit-misc-fire">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-fire"
+           src="units/misc/fire.png" />
+    </div>
+    <div class="unit-name">Fire</div>
+  </div>
+  <div class="unit-square" id="unit-misc-chest-closed">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-chest-closed"
+           src="units/misc/chest-closed.png" />
+    </div>
+    <div class="unit-name">Chest (Closed)</div>
+  </div>
+  <div class="unit-square" id="unit-misc-chest-open">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-chest-open"
+           src="units/misc/chest-open.png" />
+    </div>
+    <div class="unit-name">Chest (Open)</div>
+  </div>
+  <div class="unit-square" id="unit-misc-coffin">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-coffin"
+           src="units/misc/coffin.png" />
+    </div>
+    <div class="unit-name">Coffin</div>
+  </div>
+  <div class="unit-square" id="unit-misc-mausoleum">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-mausoleum"
+           src="units/misc/mausoleum.png" />
+    </div>
+    <div class="unit-name">Mausoleum</div>
+  </div>
+  <div class="unit-square" id="unit-misc-statue">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-statue"
+           src="units/misc/statue.png" />
+    </div>
+    <div class="unit-name">Statue</div>
+  </div>
+  <div class="unit-square" id="unit-misc-gate">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-gate"
+           src="units/misc/gate.png" />
+    </div>
+    <div class="unit-name">Gate</div>
+  </div>
+  <div class="unit-square" id="unit-misc-rock">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-rock"
+           src="units/misc/rock.png" />
+    </div>
+    <div class="unit-name">Rock</div>
+  </div>
+  <div class="unit-square" id="unit-misc-rubble">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-rubble"
+           src="units/misc/rubble.png" />
+    </div>
+    <div class="unit-name">Rubble</div>
+  </div>
+  <div class="unit-square" id="unit-misc-trapdoor-closed">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-trapdoor-closed"
+           src="units/misc/trapdoor-closed.png" />
+    </div>
+    <div class="unit-name">Trapdoor (Closed)</div>
+  </div>
+  <div class="unit-square" id="unit-misc-trapdoor-open">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-trapdoor-open"
+           src="units/misc/trapdoor-open.png" />
+    </div>
+    <div class="unit-name">Trapdoor (Open)</div>
+  </div>
+  <div class="unit-square" id="unit-misc-tree">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-tree"
+           src="units/misc/tree.png" />
+    </div>
+    <div class="unit-name">Tree</div>
+  </div>
+  <div class="unit-square" id="unit-misc-treasure">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-treasure"
+           src="units/misc/treasure.png" />
+    </div>
+    <div class="unit-name">Treasure</div>
+  </div>
+  <div class="unit-square" id="unit-misc-rune">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-rune"
+           src="units/misc/rune.png" />
+    </div>
+    <div class="unit-name">Rune</div>
+  </div>
+  <div class="unit-square" id="unit-misc-well">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-well"
+           src="units/misc/well.png" />
+    </div>
+    <div class="unit-name">Well</div>
+  </div>
+  <div class="unit-square" id="unit-misc-orb">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-orb"
+           src="units/misc/orb.png" />
+    </div>
+    <div class="unit-name">Orb</div>
+  </div>
+  <div class="unit-square" id="unit-misc-potion">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-potion"
+           src="units/misc/potion.png" />
+    </div>
+    <div class="unit-name">Potion</div>
+  </div>
+  <div class="unit-square" id="unit-misc-signpost">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-signpost"
+           src="units/misc/signpost.png" />
+    </div>
+    <div class="unit-name">Signpost</div>
+  </div>
+  <div class="unit-square" id="unit-misc-scarecrow">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-scarecrow"
+           src="units/misc/scarecrow.png" />
+    </div>
+    <div class="unit-name">Scarecrow</div>
+  </div>
+  <div class="unit-square" id="unit-misc-nest">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-nest"
+           src="units/misc/nest.png" />
+    </div>
+    <div class="unit-name">Nest</div>
+  </div>
+  <div class="unit-square" id="unit-misc-house">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-house"
+           src="units/misc/house.png" />
+    </div>
+    <div class="unit-name">House</div>
+  </div>
+  <div class="unit-square" id="unit-misc-ruin">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-ruin"
+           src="units/misc/ruin.png" />
+    </div>
+    <div class="unit-name">Ruin</div>
+  </div>
+  <div class="unit-square" id="unit-misc-tent">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-tent"
+           src="units/misc/tent.png" />
+    </div>
+    <div class="unit-name">Tent</div>
+  </div>
+  <div class="unit-square" id="unit-misc-boat">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-boat"
+           src="units/misc/boat.png" />
+    </div>
+    <div class="unit-name">Boat</div>
+  </div>
+  <div class="unit-square" id="unit-misc-galleon">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-galleon"
+           src="units/misc/galleon.png" />
+    </div>
+    <div class="unit-name">Galleon</div>
+  </div>
+  <div class="unit-square" id="unit-misc-pirate-galleon">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-pirate-galleon"
+           src="units/misc/pirate-galleon.png" />
+    </div>
+    <div class="unit-name">Pirate Galleon</div>
+  </div>
+  <div class="unit-square" id="unit-misc-transport-galleon">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-transport-galleon"
+           src="units/misc/transport-galleon.png" />
+    </div>
+    <div class="unit-name">Transport Galleon</div>
+  </div>
+  <div class="unit-square" id="unit-misc-whirlpool">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-whirlpool"
+           src="units/misc/whirlpool.png" />
+    </div>
+    <div class="unit-name">Whirlpool</div>
+  </div>
+  <div class="unit-square" id="unit-misc-wreck">
+    <div>
+      <img draggable="true" class="unit-image" id="misc-wreck"
+           src="units/misc/wreck.png" />
+    </div>
+    <div class="unit-name">Wreck</div>
+  </div>
+
+  </div>
+
+  <div class="unit-group-title" id="title-cavalry">Cavalry</div>
+  <div class="unit-group-board">
+
+  <div class="unit-square" id="unit-cavalry-cavalier">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-cavalier"
+           src="units/cavalry/cavalier.png" />
+    </div>
+    <div class="unit-name">Cavalier</div>
+  </div>
+  <div class="unit-square" id="unit-cavalry-cavalryman">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-cavalryman"
+           src="units/cavalry/cavalryman.png" />
+    </div>
+    <div class="unit-name">Cavalryman</div>
+  </div>
+  <div class="unit-square" id="unit-cavalry-chocobone">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-chocobone"
+           src="units/cavalry/chocobone.png" />
+    </div>
+    <div class="unit-name">Chocobone</div>
+  </div>
+  <div class="unit-square" id="unit-cavalry-dragoon">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-dragoon"
+           src="units/cavalry/dragoon.png" />
+    </div>
+    <div class="unit-name">Dragoon</div>
+  </div>
+  <div class="unit-square" id="unit-cavalry-elven-outrider-f">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-elven-outrider-f"
+           src="units/cavalry/elven-outrider-f.png" />
+    </div>
+    <div class="unit-name">Elven Outrider (F)</div>
+  </div>
+  <div class="unit-square" id="unit-cavalry-elven-outrider-m">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-elven-outrider-m"
+           src="units/cavalry/elven-outrider-m.png" />
+    </div>
+    <div class="unit-name">Elven Outrider (M)</div>
+  </div>
+  <div class="unit-square" id="unit-cavalry-elven-rider-f">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-elven-rider-f"
+           src="units/cavalry/elven-rider-f.png" />
+    </div>
+    <div class="unit-name">Elven Rider (F)</div>
+  </div>
+  <div class="unit-square" id="unit-cavalry-elven-rider-m">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-elven-rider-m"
+           src="units/cavalry/elven-rider-m.png" />
+    </div>
+    <div class="unit-name">Elven Rider (M)</div>
+  </div>
+  <div class="unit-square" id="unit-cavalry-elven-scout-f">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-elven-scout-f"
+           src="units/cavalry/elven-scout-f.png" />
+    </div>
+    <div class="unit-name">Elven Scout (F)</div>
+  </div>
+  <div class="unit-square" id="unit-cavalry-elven-scout-m">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-elven-scout-m"
+           src="units/cavalry/elven-scout-m.png" />
+    </div>
+    <div class="unit-name">Elven Scout (M)</div>
+  </div>
+  <div class="unit-square" id="unit-cavalry-goblin-direwolver">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-goblin-direwolver"
+           src="units/cavalry/goblin-direwolver.png" />
+    </div>
+    <div class="unit-name">Goblin Direwolver</div>
+  </div>
+  <div class="unit-square" id="unit-cavalry-goblin-knight">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-goblin-knight"
+           src="units/cavalry/goblin-knight.png" />
+    </div>
+    <div class="unit-name">Goblin Knight</div>
+  </div>
+  <div class="unit-square" id="unit-cavalry-goblin-pillager">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-goblin-pillager"
+           src="units/cavalry/goblin-pillager.png" />
+    </div>
+    <div class="unit-name">Goblin Pillager</div>
+  </div>
+  <div class="unit-square" id="unit-cavalry-goblin-wolf-rider">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-goblin-wolf-rider"
+           src="units/cavalry/goblin-wolf-rider.png" />
+    </div>
+    <div class="unit-name">Goblin Wolf Rider</div>
+  </div>
+  <div class="unit-square" id="unit-cavalry-grand-knight">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-grand-knight"
+           src="units/cavalry/grand-knight.png" />
+    </div>
+    <div class="unit-name">Grand Knight</div>
+  </div>
+  <div class="unit-square" id="unit-cavalry-horseman">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-horseman"
+           src="units/cavalry/horseman.png" />
+    </div>
+    <div class="unit-name">Horseman</div>
+  </div>
+  <div class="unit-square" id="unit-cavalry-knight">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-knight"
+           src="units/cavalry/knight.png" />
+    </div>
+    <div class="unit-name">Knight</div>
+  </div>
+  <div class="unit-square" id="unit-cavalry-lancer">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-lancer"
+           src="units/cavalry/lancer.png" />
+    </div>
+    <div class="unit-name">Lancer</div>
+  </div>
+  <div class="unit-square" id="unit-cavalry-light-cavalry">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-light-cavalry"
+           src="units/cavalry/light-cavalry.png" />
+    </div>
+    <div class="unit-name">Light Cavalry</div>
+  </div>
+  <div class="unit-square" id="unit-cavalry-paladin">
+    <div>
+      <img draggable="true" class="unit-image" id="cavalry-paladin"
+           src="units/cavalry/paladin.png" />
+    </div>
+    <div class="unit-name">Paladin</div>
+  </div>
+
+  </div>
+
+  <div class="unit-group-title" id="title-drakes">Drakes</div>
+  <div class="unit-group-board">
+
+  <div class="unit-square" id="unit-drake-arbiter">
+    <div>
+      <img draggable="true" class="unit-image" id="drake-arbiter"
+           src="units/drakes/arbiter.png" />
+    </div>
+    <div class="unit-name">Arbiter</div>
+  </div>
+  <div class="unit-square" id="unit-drake-armageddon">
+    <div>
+      <img draggable="true" class="unit-image" id="drake-armageddon"
+           src="units/drakes/armageddon.png" />
+    </div>
+    <div class="unit-name">Armageddon Drake</div>
+  </div>
+  <div class="unit-square" id="unit-drake-blademaster">
+    <div>
+      <img draggable="true" class="unit-image" id="drake-blademaster"
+           src="units/drakes/blademaster.png" />
+    </div>
+    <div class="unit-name">Blademaster</div>
+  </div>
+  <div class="unit-square" id="unit-drake-burner">
+    <div>
+      <img draggable="true" class="unit-image" id="drake-burner"
+           src="units/drakes/burner.png" />
+    </div>
+    <div class="unit-name">Burner</div>
+  </div>
+  <div class="unit-square" id="unit-drake-clasher">
+    <div>
+      <img draggable="true" class="unit-image" id="drake-clasher"
+           src="units/drakes/clasher.png" />
+    </div>
+    <div class="unit-name">Clasher</div>
+  </div>
+  <div class="unit-square" id="unit-drake-enforcer">
+    <div>
+      <img draggable="true" class="unit-image" id="drake-enforcer"
+           src="units/drakes/enforcer.png" />
+    </div>
+    <div class="unit-name">Enforcer</div>
+  </div>
+  <div class="unit-square" id="unit-drake-fighter">
+    <div>
+      <img draggable="true" class="unit-image" id="drake-fighter"
+           src="units/drakes/fighter.png" />
+    </div>
+    <div class="unit-name">Fighter</div>
+  </div>
+  <div class="unit-square" id="unit-drake-fire">
+    <div>
+      <img draggable="true" class="unit-image" id="drake-fire"
+           src="units/drakes/fire.png" />
+    </div>
+    <div class="unit-name">Fire Drake</div>
+  </div>
+  <div class="unit-square" id="unit-drake-flameheart">
+    <div>
+      <img draggable="true" class="unit-image" id="drake-flameheart"
+           src="units/drakes/flameheart.png" />
+    </div>
+    <div class="unit-name">Flameheart</div>
+  </div>
+  <div class="unit-square" id="unit-drake-flare">
+    <div>
+      <img draggable="true" class="unit-image" id="drake-flare"
+           src="units/drakes/flare.png" />
+    </div>
+    <div class="unit-name">Flare Drake</div>
+  </div>
+  <div class="unit-square" id="unit-drake-glider">
+    <div>
+      <img draggable="true" class="unit-image" id="drake-glider"
+           src="units/drakes/glider.png" />
+    </div>
+    <div class="unit-name">Glider</div>
+  </div>
+  <div class="unit-square" id="unit-drake-hurricane">
+    <div>
+      <img draggable="true" class="unit-image" id="drake-hurricane"
+           src="units/drakes/hurricane.png" />
+    </div>
+    <div class="unit-name">Hurricane</div>
+  </div>
+  <div class="unit-square" id="unit-drake-inferno">
+    <div>
+      <img draggable="true" class="unit-image" id="drake-inferno"
+           src="units/drakes/inferno.png" />
+    </div>
+    <div class="unit-name">Inferno Drake</div>
+  </div>
+  <div class="unit-square" id="unit-drake-sky">
+    <div>
+      <img draggable="true" class="unit-image" id="drake-sky"
+           src="units/drakes/sky.png" />
+    </div>
+    <div class="unit-name">Sky Drake</div>
+  </div>
+  <div class="unit-square" id="unit-drake-slasher">
+    <div>
+      <img draggable="true" class="unit-image" id="drake-slasher"
+           src="units/drakes/slasher.png" />
+    </div>
+    <div class="unit-name">Slasher</div>
+  </div>
+  <div class="unit-square" id="unit-drake-warden">
+    <div>
+      <img draggable="true" class="unit-image" id="drake-warden"
+           src="units/drakes/warden.png" />
+    </div>
+    <div class="unit-name">Warden</div>
+  </div>
+  <div class="unit-square" id="unit-drake-warrior">
+    <div>
+      <img draggable="true" class="unit-image" id="drake-warrior"
+           src="units/drakes/warrior.png" />
+    </div>
+    <div class="unit-name">Warrior</div>
+  </div>
+
+  </div>
+
+  <div class="unit-group-title" id="title-merfolk">Merfolk</div>
+  <div class="unit-group-board">
+
+  <div class="unit-square" id="unit-merfolk-diviner">
+    <div>
+      <img draggable="true" class="unit-image" id="merfolk-diviner"
+           src="units/merfolk/diviner.png" />
+    </div>
+    <div class="unit-name">Diviner</div>
+  </div>
+  <div class="unit-square" id="unit-merfolk-enchantress">
+    <div>
+      <img draggable="true" class="unit-image" id="merfolk-enchantress"
+           src="units/merfolk/enchantress.png" />
+    </div>
+    <div class="unit-name">Enchantress</div>
+  </div>
+  <div class="unit-square" id="unit-merfolk-entangler">
+    <div>
+      <img draggable="true" class="unit-image" id="merfolk-entangler"
+           src="units/merfolk/entangler.png" />
+    </div>
+    <div class="unit-name">Entangler</div>
+  </div>
+  <div class="unit-square" id="unit-merfolk-fighter">
+    <div>
+      <img draggable="true" class="unit-image" id="merfolk-fighter"
+           src="units/merfolk/fighter.png" />
+    </div>
+    <div class="unit-name">Fighter</div>
+  </div>
+  <div class="unit-square" id="unit-merfolk-hoplite">
+    <div>
+      <img draggable="true" class="unit-image" id="merfolk-hoplite"
+           src="units/merfolk/hoplite.png" />
+    </div>
+    <div class="unit-name">Hoplite</div>
+  </div>
+  <div class="unit-square" id="unit-merfolk-hunter">
+    <div>
+      <img draggable="true" class="unit-image" id="merfolk-hunter"
+           src="units/merfolk/hunter.png" />
+    </div>
+    <div class="unit-name">Hunter</div>
+  </div>
+  <div class="unit-square" id="unit-merfolk-initiate">
+    <div>
+      <img draggable="true" class="unit-image" id="merfolk-initiate"
+           src="units/merfolk/initiate.png" />
+    </div>
+    <div class="unit-name">Initiate</div>
+  </div>
+  <div class="unit-square" id="unit-merfolk-javelineer">
+    <div>
+      <img draggable="true" class="unit-image" id="merfolk-javelineer"
+           src="units/merfolk/javelineer.png" />
+    </div>
+    <div class="unit-name">Javelineer</div>
+  </div>
+  <div class="unit-square" id="unit-merfolk-netcaster">
+    <div>
+      <img draggable="true" class="unit-image" id="merfolk-netcaster"
+           src="units/merfolk/netcaster.png" />
+    </div>
+    <div class="unit-name">Netcaster</div>
+  </div>
+  <div class="unit-square" id="unit-merfolk-priestess">
+    <div>
+      <img draggable="true" class="unit-image" id="merfolk-priestess"
+           src="units/merfolk/priestess.png" />
+    </div>
+    <div class="unit-name">Priestess</div>
+  </div>
+  <div class="unit-square" id="unit-merfolk-siren">
+    <div>
+      <img draggable="true" class="unit-image" id="merfolk-siren"
+           src="units/merfolk/siren.png" />
+    </div>
+    <div class="unit-name">Siren</div>
+  </div>
+  <div class="unit-square" id="unit-merfolk-spearman">
+    <div>
+      <img draggable="true" class="unit-image" id="merfolk-spearman"
+           src="units/merfolk/spearman.png" />
+    </div>
+    <div class="unit-name">Spearman</div>
+  </div>
+  <div class="unit-square" id="unit-merfolk-triton">
+    <div>
+      <img draggable="true" class="unit-image" id="merfolk-triton"
+           src="units/merfolk/triton.png" />
+    </div>
+    <div class="unit-name">Triton</div>
+  </div>
+  <div class="unit-square" id="unit-merfolk-warrior">
+    <div>
+      <img draggable="true" class="unit-image" id="merfolk-warrior"
+           src="units/merfolk/warrior.png" />
+    </div>
+    <div class="unit-name">Warrior</div>
+  </div>
+
+  </div>
+
+  <div class="unit-group-title" id="title-reptiles">Reptiles</div>
+  <div class="unit-group-board">
+
+  <div class="unit-square" id="unit-rept-naga-fighter">
+    <div>
+      <img draggable="true" class="unit-image" id="rept-naga-fighter"
+           src="units/reptiles/naga-fighter.png" />
+    </div>
+    <div class="unit-name">Naga Fighter</div>
+  </div>
+  <div class="unit-square" id="unit-rept-naga-myrmidon">
+    <div>
+      <img draggable="true" class="unit-image" id="rept-naga-myrmidon"
+           src="units/reptiles/naga-myrmidon.png" />
+    </div>
+    <div class="unit-name">Naga Myrmidon</div>
+  </div>
+  <div class="unit-square" id="unit-rept-naga-warrior">
+    <div>
+      <img draggable="true" class="unit-image" id="rept-naga-warrior"
+           src="units/reptiles/naga-warrior.png" />
+    </div>
+    <div class="unit-name">Naga Warrior</div>
+  </div>
+  <div class="unit-square" id="unit-rept-saurian-ambusher">
+    <div>
+      <img draggable="true" class="unit-image" id="rept-saurian-ambusher"
+           src="units/reptiles/saurian-ambusher.png" />
+    </div>
+    <div class="unit-name">Saurian Ambusher</div>
+  </div>
+  <div class="unit-square" id="unit-rept-saurian-augur">
+    <div>
+      <img draggable="true" class="unit-image" id="rept-saurian-augur"
+           src="units/reptiles/saurian-augur.png" />
+    </div>
+    <div class="unit-name">Saurian Augur</div>
+  </div>
+  <div class="unit-square" id="unit-rept-saurian-flanker">
+    <div>
+      <img draggable="true" class="unit-image" id="rept-saurian-flanker"
+           src="units/reptiles/saurian-flanker.png" />
+    </div>
+    <div class="unit-name">Saurian Flanker</div>
+  </div>
+  <div class="unit-square" id="unit-rept-saurian-oracle">
+    <div>
+      <img draggable="true" class="unit-image" id="rept-saurian-oracle"
+           src="units/reptiles/saurian-oracle.png" />
+    </div>
+    <div class="unit-name">Saurian Oracle</div>
+  </div>
+  <div class="unit-square" id="unit-rept-saurian-skirmisher">
+    <div>
+      <img draggable="true" class="unit-image" id="rept-saurian-skirmisher"
+           src="units/reptiles/saurian-skirmisher.png" />
+    </div>
+    <div class="unit-name">Saurian Skirmisher</div>
+  </div>
+  <div class="unit-square" id="unit-rept-saurian-soothsayer">
+    <div>
+      <img draggable="true" class="unit-image" id="rept-saurian-soothsayer"
+           src="units/reptiles/saurian-soothsayer.png" />
+    </div>
+    <div class="unit-name">Saurian Soothsayer</div>
+  </div>
+
+  </div>
+
+</div>
+</div>
+
+<!-- quick scroll icons -->
+<div class="quick-scroll" id="quick-scroll-vbar">
+  <div class="scroll-button" id="scroll-military">
+    <a class="imglink" draggable="false"
+       href="#title-military" title="Military">
+      <img draggable="false" src="images/humans.png" />
+    </a>
+  </div>
+  <div class="scroll-button" id="scroll-outlaws">
+    <a class="imglink" draggable="false"
+       href="#title-outlaws" title="Outlaws">
+      <img draggable="false" src="images/outlaws.png" />
+    </a>
+  </div>
+  <div class="scroll-button" id="scroll-dwarves">
+    <a class="imglink" draggable="false"
+       href="#title-dwarves" title="Dwarves">
+      <img draggable="false" src="images/dwarves.png" />
+    </a>
+  </div>
+  <div class="scroll-button" id="scroll-elves">
+    <a class="imglink" draggable="false"
+       href="#title-elves" title="Elves">
+      <img draggable="false" src="images/elves.png" />
+    </a>
+  </div>
+  <div class="scroll-button" id="scroll-goblinoids">
+    <a class="imglink" draggable="false"
+       href="#title-goblinoids" title="Goblinoids">
+      <img draggable="false" src="images/goblinoids.png" />
+    </a>
+  </div>
+  <div class="scroll-button" id="scroll-mages">
+    <a class="imglink" draggable="false"
+       href="#title-mages" title="Mages">
+      <img draggable="false" src="images/mages.png" />
+    </a>
+  </div>
+  <div class="scroll-button" id="scroll-undead">
+    <a class="imglink" draggable="false"
+       href="#title-undead" title="Undead">
+      <img draggable="false" src="images/undead.png" />
+    </a>
+  </div>
+  <div class="scroll-button" id="scroll-zombies">
+    <a class="imglink" draggable="false"
+       href="#title-zombies" title="Zombies">
+      <img draggable="false" src="images/zombies.png" />
+    </a>
+  </div>
+  <div class="scroll-button" id="scroll-creatures">
+    <a class="imglink" draggable="false"
+       href="#title-creatures" title="Creatures">
+      <img draggable="false" src="images/creatures.png" />
+    </a>
+  </div>
+  <div class="scroll-button" id="scroll-misc">
+    <a class="imglink" draggable="false"
+       href="#title-misc" title="Miscellaneous">
+      <img draggable="false" src="images/misc.png" />
+    </a>
+  </div>
+  <div class="scroll-button" id="scroll-cavalry">
+    <a class="imglink" draggable="false"
+       href="#title-cavalry" title="Cavalry">
+      <img draggable="false" src="images/cavalry.png" />
+    </a>
+  </div>
+  <div class="scroll-button" id="scroll-drakes">
+    <a class="imglink" draggable="false"
+       href="#title-drakes" title="Drakes">
+      <img draggable="false" src="images/drakes.png" />
+    </a>
+  </div>
+  <div class="scroll-button" id="scroll-merfolk">
+    <a class="imglink" draggable="false"
+       href="#title-merfolk" title="Merfolk">
+      <img draggable="false" src="images/merfolk.png" />
+    </a>
+  </div>
+  <div class="scroll-button" id="scroll-reptiles">
+    <a class="imglink" draggable="false"
+       href="#title-reptiles" title="Reptiles">
+      <img draggable="false" src="images/reptiles.png" />
+    </a>
+  </div>
+</div>
+
+<!-- TBOT
+  footer is a fixed position div at the bottom,
+  it contains all extra links and about info
+-->
+<div id="footer">
+  <div class="dice">
+    <div>
+      <a class="imglink" draggable="false"
+         href="#" id="dice-d4" title="Roll the Dice">
+        <img draggable="false" id="dice-d4" src="images/d4.png" />
+      </a>
+      <span class="dice-result" id="result-d4">00</span>
+    </div>
+    <div>
+      <a class="imglink" draggable="false"
+         href="#" id="dice-d6" title="Roll the Dice">
+        <img draggable="false" src="images/d6.png" />
+      </a>
+      <span class="dice-result" id=result-d6>00</span>
+    </div>
+  </div>
+  <div class="dice">
+    <div>
+      <a class="imglink" draggable="false"
+         href="#" id="dice-d8" title="Roll the Dice">
+        <img draggable="false" src="images/d8.png" />
+      </a>
+      <span class="dice-result" id="result-d8">00</span>
+    </div>
+    <div>
+      <a class="imglink" draggable="false"
+         href="#" id="dice-d10" title="Roll the Dice">
+        <img draggable="false" src="images/d10.png" />
+      </a>
+      <span class="dice-result" id="result-d10">00</span>
+    </div>
+  </div>
+  <div class="dice">
+    <div>
+      <a class="imglink" draggable="false"
+         href="#" id="dice-d12" title="Roll the Dice">
+        <img draggable="false" src="images/d12.png" />
+      </a>
+      <span class="dice-result" id="result-d12">00</span>
+    </div>
+    <div>
+      <a class="imglink" draggable="false"
+         href="#" id="dice-d20" title="Roll the Dice">
+        <img draggable="false" src="images/d20.png" />
+      </a>
+      <span class="dice-result" id="result-d20">00</span>
+    </div>
+  </div>
+  <div class="dice">
+    <div>
+      <a class="imglink" draggable="false"
+         href="#" id="dice-d100" title="Roll the Dice">
+        <img draggable="false" src="images/d100.png" />
+      </a>
+      <span class="dice-result" id="result-d100">000</span>
+    </div>
+  </div>
+  <div class="dice">
+    <div style="vertical-align:top;">
+      <input id="dice-input" type="text" class="expression-input" />
+      <a class="imglink" draggable="false"
+         href="#" id="dice-dexp" title="Evaluate Dice Expression">
+        <img draggable="false" src="images/dexp.png" />
+      </a>
+      <span class="dice-result" id="result-dexp">000</span>
+    </div>
+  </div>
+  <div class="footer-links">
+    <a class="footer-link" href="#">Help</a>
+    <a class="footer-link" href="#">Code</a>
+    <a class="footer-link" href="#">About</a>
+  </div>
+  <div class="footer-links">
+    <a class="footer-link" href="#">Pause</a>
+    <a class="footer-link" href="#">Save</a>
+    <a class="footer-link" href="#">Upload</a>
+  </div>
+  <div class="copyright">
+    Copyright (C) 2016 Michal Grochmal,
+    all code and images available under the GPLv3.
+  </div>
+</div>
+
+<div id="message-blur" style="display:none;">
+  <div id="pause-msg" class="message-popup">
+    <a class="message-close"href="#">X</a>
+    <div class="message-text">
+      <p>pause message</p>
+    </div>
+  </div>
+  <div id="upload-msg" class="message-popup">
+    <a class="message-close"href="#">X</a>
+    <div class="message-text">
+      <p>upload message</p>
+    </div>
+  </div>
+  <div id="fail-msg" class="message-popup">
+    <a class="message-close"href="#">X</a>
+    <div class="message-text">
+      <p>failure message</p>
+    </div>
+  </div>
+  <div id="help-msg" class="message-popup">
+    <a class="message-close"href="#">X</a>
+    <div class="message-text">
+      <p>help message</p>
+    </div>
+  </div>
+  <div id="about-msg" class="message-popup" style="display:none">
+    <a class="message-close"href="#">X</a>
+    <div class="message-text">
+      <p>about message</p>
+    </div>
+  </div>
+</div>
+
+</body>
+
