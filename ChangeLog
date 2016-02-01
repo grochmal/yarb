@@ -4,3 +4,11 @@
 
   Working version, although several important features are still missing.
 
+  * table.html: Renamed to `yarb.html`.  This uses the project name instead of
+  a generic string that is not even consisted anymore with how the file is
+  written.  Modified references to the remaining files which were renamed as
+  well.
+
+  * table.css: Renamed to `yarb.css`.
+
+  * table.js: Renamed to `yarb.js`.
