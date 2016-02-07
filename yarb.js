@@ -11,6 +11,7 @@
  *   window.DragScroll
  *   window.FlipField
  *   window.DragDropImg
+ *   window.Dice
  */
 
 DragScroll = {};
@@ -43,7 +44,15 @@ DragScroll.register  = function(elem, toScroll) {
     scrollX = DragScroll.mouseX - screenX;  // reverse scrolling for good
     scrollY = DragScroll.mouseY - screenY;  // click and feel
     DragScroll.DEBUG(scrollX, scrollY);
-    toScroll.scrollBy(scrollX, scrollY);
+    /* Unfortunatelly webkit is stupid and can scroll `window` only by
+     * `scrollBy` whilst to scroll a `div` we must set `scrollTop` and
+     * `scrollLeft`.  Gecko can do both ways on everything. */
+    if (window === toScroll) {
+      toScroll.scrollBy(scrollX, scrollY);
+    } else {
+      toScroll.scrollLeft = toScroll.scrollLeft + scrollX
+      toScroll.scrollTop  = toScroll.scrollTop  + scrollY
+    }
     DragScroll.mouseX = screenX;
     DragScroll.mouseY = screenY;;
   };
@@ -63,8 +72,8 @@ DragScroll.register  = function(elem, toScroll) {
 };
 
 FlipField = {};
-FlipField.DEBUGON   = false;
-FlipField.DEBUG     = function() {
+FlipField.DEBUGON  = false;
+FlipField.DEBUG    = function() {
   if (FlipField.DEBUGON) console.log.apply(console, arguments);
 };
 FlipField.register = function(elem, drop, allowDrop) {
@@ -93,8 +102,8 @@ FlipField.register = function(elem, drop, allowDrop) {
 };
 
 DragDropImg = {};
-DragDropImg.DEBUGON   = false;
-DragDropImg.DEBUG     = function() {
+DragDropImg.DEBUGON  = false;
+DragDropImg.DEBUG    = function() {
   if (DragDropImg.DEBUGON) console.log.apply(console, arguments);
 };
 DragDropImg.mdownev  = function(ev) {
@@ -157,6 +166,75 @@ DragDropImg.register = function(elem) {
   }
   elem.addEventListener('mousedown', DragDropImg.mdownev);
   elem.addEventListener('dragstart', DragDropImg.dragstev);
+};
+
+Dice = {};
+Dice.DEBUGON = false;
+Dice.DEBUG   = function() {
+  if (Dice.DEBUGON) console.log.apply(console, arguments);
+};
+Dice.mkdice  = function(sides) {
+  return function() { return Math.ceil(Math.random() * sides) };
+};
+Dice.d4      = Dice.mkdice(4);
+Dice.d6      = Dice.mkdice(6);
+Dice.d8      = Dice.mkdice(8);
+Dice.d10     = Dice.mkdice(10);
+Dice.d12     = Dice.mkdice(12);
+Dice.d20     = Dice.mkdice(20);
+Dice.d100    = Dice.mkdice(100);
+Dice.dexp    = function(exp) {
+  /* Parses and evaluates dice expressions,
+   * 2d4 -> two times roll d4
+   * 2d6+7+1d8-3+1d12 -> two times 6, once d8, once d12, plus 7 minus 3 */
+  Dice.DEBUG('Exp to parse:', exp);
+  exp = exp.toLowerCase()
+  exp = exp.replace(/^[\+\-\s]+/, '');
+  exp = exp.replace(/[\+\-\s]+$/, '');
+  Dice.DEBUG('Cleaned:', exp);
+  var plus  = [];
+  var minus = [];
+  var regex = /([\-\+])([0-9d]+)/g;
+  var match;
+  while (match = regex.exec(s)) {
+    if ('-' == match[1]) {
+      minus.push(match[2]);
+    } else if ('+' == match[1]) {
+      plus.push(match[2]);
+    } else {
+      Dice.DEBUG('Bad match:', match);
+    }
+  }
+  var parsed_plus = ''
+  var parsed_minus = ''
+  if (plus)
+    var parsed_plus  =  plus.reduce(function(p, elem) { return p += '+'+elem});
+  if (minus)
+    var parsed_minus = minus.reduce(function(p, elem) { return p += '-'+elem});
+  var parsed = parsed_plus + (minus ? '-' : '') + parsed_minus;
+  Dice.DEBUG('Parsed as:', parsed)
+  var eval_dice = function(elem) {
+    if (-1 == elem.indexOf('d'))
+      return Number(elem);  // not a dice
+    var m = elem.match(/([0-9]+)d([0-9]+)/);
+    var total = 0;
+    var times = Number(m[1]);
+    var sides = Number(m[2]);
+    for (var i = 0; i < times; i++)
+      total += Math.ceil(Math.random() * sides);
+    Dice.DEBUG(elem, '->', total);
+    return total;
+  };
+  Dice.DEBUG('Positives:', plus);
+  Dice.DEBUG('Negatives:', minus);
+  plus  = plus.map(eval_dice);
+  minus = minus.map(eval_dice);
+  Dice.DEBUG('Positives:', plus);
+  Dice.DEBUG('Negatives:', minus);
+  var sum = function(s, t) { return t + s };
+  var totp = plus.reduce(sum, 0);
+  var totm = minus.reduce(sum, 0);
+  return totp - totm;
 };
 
 window.addEventListener('load', function(ev) {

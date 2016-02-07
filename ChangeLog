@@ -1,3 +1,10 @@
+2016-02-06 Michal Grochmal <grochmal at member dot fsf dot org>
+
+  * yarb.js: Changed the scrolling function to work on the Webkit engine.
+
+  * yarb.js: Added the code to perform dice rolls in Javascript.  The code to
+  add the rolls to the actual dice is still missing.
+
 2016-02-01 Michal Grochmal <grochmal at member dot fsf dot org>
 
   First release, version 0.3
