@@ -8,11 +8,62 @@
 
 /* All javascript here is encapsulated into mini-libraries,
  * the global namespace names used are:
+ *   window.KeepState
  *   window.DragScroll
  *   window.FlipField
  *   window.DragDropImg
  *   window.Dice
+ *   window.EnumFields
  */
+
+KeepState = {};
+KeepState.DEBUGON = false;
+KeepState.DEBUG   = function() {
+  if (KeepState.DEBUGON) console.log.apply(console, arguments);
+};
+KeepState.reset   = function() {
+  localStorage.clear();
+};
+KeepState.flip    = function(elem, off) {
+  if ('off' === off)
+    localStorage.setItem(elem.id, 'off')
+  else
+    localStorage.removeItem(elem.id);
+  KeepState.DEBUG(elem.id, off, localStorage);
+};
+KeepState.move    = function(unitid, newField, oldField) {
+  var oldid = '';
+  if (oldField) {
+    oldid = oldField.id;
+    localStorage.removeItem(oldid);
+  }
+  var unitType = unitid.split(':')[0];
+  KeepState.DEBUG(unitType, oldid, '->', newField.id);
+  localStorage.setItem(newField.id, unitType);
+  KeepState.DEBUG(localStorage);
+};
+KeepState.remove  = function(unit) {
+  field = unit.parentNode;
+  localStorage.removeItem(field.id);
+  KeepState.DEBUG('remove', field.id, localStorage);
+};
+KeepState.draw    = function(flip, drop, allowDrop, move, remove) {
+  for (var i = 0; i < localStorage.length; i++) {
+    var key = localStorage.key(i);
+    KeepState.DEBUG('Process:', key);
+    if (!key.match(/^field:\d+:\d+/))
+      continue;
+    if ('off' == localStorage[key]) {
+      KeepState.DEBUG('flip', key);
+      flip(document.getElementById(key), drop, allowDrop);
+      continue;
+    }
+    var unit = document.getElementById(localStorage[key]);
+    if (!unit) unit = document.getElementById('misc-unknown-unit');
+    KeepState.DEBUG(localStorage[key], '->', key);
+    move(localStorage[key], document.getElementById(key));
+  }
+};
 
 DragScroll = {};
 DragScroll.DEBUGON   = false;
@@ -76,6 +127,21 @@ FlipField.DEBUGON  = false;
 FlipField.DEBUG    = function() {
   if (FlipField.DEBUGON) console.log.apply(console, arguments);
 };
+FlipField.flip     = function(elem, drop, allowDrop) {
+  if ('nocolordiv' == elem.className) {
+    if (allowDrop) elem.addEventListener('dragover', allowDrop);
+    elem.className = 'colordiv';
+    KeepState.flip(elem, 'on')
+  } else {
+    if (0 == elem.getElementsByTagName('img').length) {
+      if (allowDrop) elem.removeEventListener('dragover', allowDrop);
+      elem.className = 'nocolordiv';
+      KeepState.flip(elem, 'off')
+    } else {
+      console.log(elem, ': field not empty');
+    }
+  }
+};
 FlipField.register = function(elem, drop, allowDrop) {
   if (!elem) {
     console.log(elem, ': no such element');
@@ -86,17 +152,7 @@ FlipField.register = function(elem, drop, allowDrop) {
   // close over elem, a little nicer than using ev.target
   elem.addEventListener('contextmenu', function(ev) {
     FlipField.DEBUG('right click at', elem);
-    if ('nocolordiv' == elem.className) {
-      if (allowDrop) elem.addEventListener('dragover', allowDrop);
-      elem.className = 'colordiv';
-    } else {
-      if (0 == elem.getElementsByTagName('img').length) {
-        if (allowDrop) elem.removeEventListener('dragover', allowDrop);
-        elem.className = 'nocolordiv';
-      } else {
-        console.log(elem, ': field not empty');
-      }
-    }
+    FlipField.flip(elem, drop, allowDrop);
     ev.preventDefault();
   });
 };
@@ -111,15 +167,46 @@ DragDropImg.mdownev  = function(ev) {
   DragDropImg.DEBUG('mousedown at', ev.target);
   ev.stopPropagation();
 };
+DragDropImg.remove   = function(unit) {
+  unit.parentNode.removeChild(unit);
+};
 DragDropImg.rclickev = function(ev) {
   DragDropImg.DEBUG('right click at', ev.target);
   ev.preventDefault();
   ev.stopPropagation();
-  ev.target.parentNode.removeChild(ev.target);
+  KeepState.remove(ev.target);
+  DragDropImg.remove(ev.target);
 };
 DragDropImg.dragstev = function(ev) {
     DragDropImg.DEBUG('dragstart at', ev.target);
     ev.dataTransfer.setData('text', ev.target.id);
+};
+DragDropImg.move     = function(unitid, field) {
+  var toDrop   = document.getElementById(unitid);
+  var oldField = null;
+  if (-1 === unitid.indexOf(':')) {
+    /* we are dropping a new figure on the field,
+     * find a new id for it and clone */
+    DragDropImg.DEBUG('we need to clone id', unitid);
+    var i = 0;
+    do {
+      var newid  = unitid + ':' + i;
+      var exists = document.getElementById(unitid + ':' + i);
+      i++;
+    } while (exists);
+    var clone = document.getElementById(unitid).cloneNode(true);
+    DragDropImg.DEBUG('old id', clone.id);
+    clone.id = newid;
+    DragDropImg.DEBUG('new id', clone.id);
+    clone.addEventListener('mousedown',   DragDropImg.mdownev);
+    clone.addEventListener('dragstart',   DragDropImg.dragstev);
+    clone.addEventListener('contextmenu', DragDropImg.rclickev);
+    toDrop = clone;
+  } else {
+    oldField = document.getElementById(unitid).parentNode;
+  }
+  KeepState.move(unitid, field, oldField);
+  field.appendChild(toDrop);
 };
 DragDropImg.dropev   = function(ev) {
   DragDropImg.DEBUG('drop at', ev.target);
@@ -133,27 +220,7 @@ DragDropImg.dropev   = function(ev) {
     return;
   }
   var data = ev.dataTransfer.getData('text');
-  var toDrop = document.getElementById(data);
-  if (-1 === data.indexOf(':')) {
-    /* we are dropping a new figure on the field,
-     * find a new id for it and clone */
-    DragDropImg.DEBUG('we need to clone id', data);
-    var i = 0;
-    do {
-      var newid  = data + ':' + i;
-      var exists = document.getElementById(data + ':' + i);
-      i++;
-    } while (exists);
-    var clone = document.getElementById(data).cloneNode(true);
-    DragDropImg.DEBUG('old id', clone.id);
-    clone.id = newid;
-    DragDropImg.DEBUG('new id', clone.id);
-    clone.addEventListener('mousedown',   DragDropImg.mdownev);
-    clone.addEventListener('dragstart',   DragDropImg.dragstev);
-    clone.addEventListener('contextmenu', DragDropImg.rclickev);
-    toDrop = clone;
-  }
-  ev.target.appendChild(toDrop);
+  DragDropImg.move(data, ev.target);
 };
 DragDropImg.allowev  = function(ev) {
   DragDropImg.DEBUG('dragover at', ev.target);
@@ -183,20 +250,26 @@ Dice.d10     = Dice.mkdice(10);
 Dice.d12     = Dice.mkdice(12);
 Dice.d20     = Dice.mkdice(20);
 Dice.d100    = Dice.mkdice(100);
-Dice.dexp    = function(exp) {
+Dice.dexp    = function(exp, upd) {
   /* Parses and evaluates dice expressions,
    * 2d4 -> two times roll d4
    * 2d6+7+1d8-3+1d12 -> two times 6, once d8, once d12, plus 7 minus 3 */
   Dice.DEBUG('Exp to parse:', exp);
-  exp = exp.toLowerCase()
+  exp = exp.toLowerCase();
+  exp = exp.replace(/^\s+/, '');
+  var negate = false;
+  if (exp.match(/^-\d/))  // if there is a minus in front, keep it
+    negate = true;
   exp = exp.replace(/^[\+\-\s]+/, '');
   exp = exp.replace(/[\+\-\s]+$/, '');
+  if (negate) exp = '-' + exp;
+  else        exp = '+' + exp;
   Dice.DEBUG('Cleaned:', exp);
   var plus  = [];
   var minus = [];
   var regex = /([\-\+])([0-9d]+)/g;
   var match;
-  while (match = regex.exec(s)) {
+  while (match = regex.exec(exp)) {
     if ('-' == match[1]) {
       minus.push(match[2]);
     } else if ('+' == match[1]) {
@@ -207,12 +280,14 @@ Dice.dexp    = function(exp) {
   }
   var parsed_plus = ''
   var parsed_minus = ''
-  if (plus)
+  if (0 < plus.length)
     var parsed_plus  =  plus.reduce(function(p, elem) { return p += '+'+elem});
-  if (minus)
+  if (0 < minus.length)
     var parsed_minus = minus.reduce(function(p, elem) { return p += '-'+elem});
-  var parsed = parsed_plus + (minus ? '-' : '') + parsed_minus;
+  var parsed = parsed_plus + (0 < minus.length ? '-' : '') + parsed_minus;
   Dice.DEBUG('Parsed as:', parsed)
+  if (upd)
+    upd(parsed);
   var eval_dice = function(elem) {
     if (-1 == elem.indexOf('d'))
       return Number(elem);  // not a dice
@@ -236,11 +311,48 @@ Dice.dexp    = function(exp) {
   var totm = minus.reduce(sum, 0);
   return totp - totm;
 };
+Dice.rolld = function(link, dice, result, max, exp, upd) {
+  link.addEventListener('click', function(ev) {
+    ev.preventDefault();
+    var arg = null;
+    if (exp)
+      arg = exp.value;
+    var ret = dice(arg, upd);
+    result.textContent = '0';
+    setTimeout(function() { result.textContent = String(ret % max) }, 300);
+  });
+};
+Dice.mdownev = function(ev) {
+  // we need to stop propagation so that the drag scroll do not catch it.
+  Dice.DEBUG('mousedown at', ev.target);
+  ev.stopPropagation();
+};
+Dice.iptreg = function(input) {
+  input.addEventListener('mousedown', Dice.mdownev);
+};
+
+EnumFields = {}
+EnumFields.DEBUGON = false;
+EnumFields.DEBUG   = function() {
+  if (EnumFields.DEBUGON) console.log.apply(console, arguments);
+};
+EnumFields.enumfld = function(base, prefix, size, fieldClass) {
+  var allFields = document.getElementsByClassName(fieldClass);
+  for (var i = 0; i < allFields.length; i++) {
+    var col = i % size;
+    var row = (i - col) / size;
+    var id  = prefix + ':' + String(row) + ':' + String(col);
+    EnumFields.DEBUG('Elem', i, 'id', id);
+    allFields[i].id = id;
+  }
+};
 
 window.addEventListener('load', function(ev) {
   DragScroll.register(document.getElementById('left-pane'));
   DragScroll.register(document.getElementById('footer'));
   DragScroll.register(document.getElementById('main-page'), window);
+  EnumFields.enumfld( document.getElementById('board')
+                    , 'field', 16, 'colordiv' );
   var colorFields = document.getElementsByClassName('colordiv');
   for (var i = 0; i < colorFields.length; i++) {
     FlipField.register( colorFields[i]
@@ -252,7 +364,30 @@ window.addEventListener('load', function(ev) {
   for (var i = 0; i < unitImages.length; i++) {
     DragDropImg.register(unitImages[i]);
   }
-  // this is annoying when testing
+  Dice.iptreg(document.getElementById('dice-input'));
+  Dice.rolld( document.getElementById('dice-d4'),   Dice.d4
+            , document.getElementById('result-d4'),      10 );
+  Dice.rolld( document.getElementById('dice-d6'),   Dice.d6
+            , document.getElementById('result-d6'),      10 );
+  Dice.rolld( document.getElementById('dice-d8'),   Dice.d8
+            , document.getElementById('result-d8'),      10 );
+  Dice.rolld( document.getElementById('dice-d10'),  Dice.d10
+            , document.getElementById('result-d10'),     100 );
+  Dice.rolld( document.getElementById('dice-d12'),  Dice.d12
+            , document.getElementById('result-d12'),     100 );
+  Dice.rolld( document.getElementById('dice-d20'),  Dice.d20
+            , document.getElementById('result-d20'),     100 );
+  Dice.rolld( document.getElementById('dice-d100'), Dice.d100
+            , document.getElementById('result-d100'),    1000 );
+  Dice.rolld( document.getElementById('dice-dexp'), Dice.dexp
+            , document.getElementById('result-dexp'),    1000
+            , document.getElementById('dice-input'), function(upd) {
+              document.getElementById('dexp-parsed').textContent = upd;
+            });
+  /* This keeps the state in localStorage,
+   * the 'beforeunload' event is not needed anmore. */
+  KeepState.draw( FlipField.flip, DragDropImg.dropev, DragDropImg.allowev
+                , DragDropImg.move, DragDropImg.remove );
   /*addEventListener('beforeunload', function(ev) {
     // this is not displayed anymore in most browsers
     var confirmation = 'wow!'

@@ -28,19 +28,25 @@ General Public License version 3 or (at your option) any later version.
 <div id="main-page">
 
 <div id="go-left-pos">
-  <a href="#" class="pos-button-link">
-    <div class="pos-button" id="pos-button-left"></div>
-  </a>
+  <div class="pos-button">
+    <a href="#" class="pos-button-link">
+      <div class="pos-button" id="pos-button-left"></div>
+    </a>
+  </div>
 </div>
 <div id="go-right-pos">
-  <a href="#" class="pos-button-link">
-    <div class="pos-button" id="pos-button-right"></div>
-  </a>
+  <div class="pos-button">
+    <a href="#" class="pos-button-link">
+      <div class="pos-button" id="pos-button-right"></div>
+    </a>
+  </div>
 </div>
 <div id="go-up-pos">
-  <a href="#" class="pos-button-link">
-    <div class="pos-button" id="pos-button-up"></div>
-  </a>
+  <div class="pos-button">
+    <a href="#" class="pos-button-link">
+      <div class="pos-button" id="pos-button-up"></div>
+    </a>
+  </div>
 </div>
 
   <div id="board">
@@ -1103,9 +1109,11 @@ General Public License version 3 or (at your option) any later version.
   </div>
 
 <div id="go-down-pos">
-  <a href="#" class="pos-button-link">
-    <div class="pos-button" id="pos-button-down"></div>
-  </a>
+  <div class="pos-button">
+    <a href="#" class="pos-button-link">
+      <div class="pos-button" id="pos-button-down"></div>
+    </a>
+  </div>
 </div>
 
 </div>
@@ -3273,70 +3281,89 @@ General Public License version 3 or (at your option) any later version.
 -->
 <div id="footer">
   <div class="dice">
-    <div>
+    <div class="dice-col">
       <a class="imglink" draggable="false"
          href="#" id="dice-d4" title="Roll the Dice">
         <img draggable="false" id="dice-d4" src="images/d4.png" />
       </a>
-      <span class="dice-result" id="result-d4">00</span>
+      <div class="dice-result-text dice-result-1d">
+        <span class="dice-result" id="result-d4">0</span>
+      </div>
     </div>
-    <div>
+    <div class="dice-col">
       <a class="imglink" draggable="false"
          href="#" id="dice-d6" title="Roll the Dice">
         <img draggable="false" src="images/d6.png" />
       </a>
-      <span class="dice-result" id=result-d6>00</span>
+      <div class="dice-result-text dice-result-1d">
+        <span class="dice-result" id=result-d6>0</span>
+      </div>
     </div>
   </div>
   <div class="dice">
-    <div>
+    <div class="dice-col">
       <a class="imglink" draggable="false"
          href="#" id="dice-d8" title="Roll the Dice">
         <img draggable="false" src="images/d8.png" />
       </a>
-      <span class="dice-result" id="result-d8">00</span>
+      <div class="dice-result-text dice-result-2d">
+        <span class="dice-result" id="result-d8">0</span>
+      </div>
     </div>
-    <div>
+    <div class="dice-col">
       <a class="imglink" draggable="false"
          href="#" id="dice-d10" title="Roll the Dice">
         <img draggable="false" src="images/d10.png" />
       </a>
-      <span class="dice-result" id="result-d10">00</span>
+      <div class="dice-result-text dice-result-2d">
+        <span class="dice-result" id="result-d10">0</span>
+      </div>
     </div>
   </div>
   <div class="dice">
-    <div>
+    <div class="dice-col">
       <a class="imglink" draggable="false"
          href="#" id="dice-d12" title="Roll the Dice">
         <img draggable="false" src="images/d12.png" />
       </a>
-      <span class="dice-result" id="result-d12">00</span>
+      <div class="dice-result-text dice-result-2d">
+        <span class="dice-result" id="result-d12">0</span>
+      </div>
     </div>
-    <div>
+    <div class="dice-col">
       <a class="imglink" draggable="false"
          href="#" id="dice-d20" title="Roll the Dice">
         <img draggable="false" src="images/d20.png" />
       </a>
-      <span class="dice-result" id="result-d20">00</span>
+      <div class="dice-result-text dice-result-2d">
+        <span class="dice-result" id="result-d20">0</span>
+      </div>
     </div>
   </div>
   <div class="dice">
-    <div>
+    <div class="dice-col">
       <a class="imglink" draggable="false"
          href="#" id="dice-d100" title="Roll the Dice">
         <img draggable="false" src="images/d100.png" />
       </a>
-      <span class="dice-result" id="result-d100">000</span>
+      <div class="dice-result-text dice-result-3d">
+        <span class="dice-result" id="result-d100">0</span>
+      </div>
     </div>
   </div>
   <div class="dice">
-    <div style="vertical-align:top;">
+    <div class="dice-col">
       <input id="dice-input" type="text" class="expression-input" />
       <a class="imglink" draggable="false"
          href="#" id="dice-dexp" title="Evaluate Dice Expression">
         <img draggable="false" src="images/dexp.png" />
       </a>
-      <span class="dice-result" id="result-dexp">000</span>
+      <div class="dice-result-text dice-result-3d">
+        <span class="dice-result" id="result-dexp">0</span>
+      </div>
+    </div>
+    <div class="dice-col">
+      <span id="dexp-parsed">e.g. 2d6+1</span>
     </div>
   </div>
   <div class="footer-links">

@@ -223,6 +223,18 @@ a.imglink:hover {
   font-size : 24px;
   color : #ee6633;
 }
+.dice-result-text {
+  display : inline-block;
+  text-align : right;
+}
+.dice-result-1d { width : 1em; }
+.dice-result-2d { width : 2em; }
+.dice-result-3d { width : 3em; }
+.dice-col       { vertical-align:top; }
+#dexp-parsed {
+  font-weight : 300;
+  font-size : 0.7em;
+}
 .expression-input {
   width : 9em;
   color : black;

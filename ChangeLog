@@ -1,3 +1,28 @@
+2016-02-08 Michal Grochmal <grochmal at member dot fsf dot org>
+
+  * yarb.js: Enumerated programatically all fields on the board, the IDs are
+  only needed from Javascript therefore there is no reason to hardcode them
+  into the HTML.
+
+  * yarb.js: Added listeners and result printers for all dice.  Hooked the
+  expression evaluator into the input field and allowed for interaction with
+  the input field.
+
+  * yarb.js: Refactored pieces of code to allow state to be stored inside a
+  `localStorage` property.  Added the `KeepState` micro library to interact
+  with the `localStorage`.  As we are keeping state, added a loader that keeps
+  the page in the same state between reloads.
+
+  * yarb.html: Added `.pos-button` `div`s around the side buttons of the board,
+  this fixes the fact that the top and bottom button could be clicked from
+  anywhere on their horizontal position.
+
+  * yarb.html: Added a field to display the parsed dice expression, it allows
+  the user to understand how his expression is evaluated.
+
+  * yarb.css: Added `dice-...` classes to force correct width of result fields
+  when rolling the dice.  Added style for the parsed dice expression.
+
 2016-02-06 Michal Grochmal <grochmal at member dot fsf dot org>
 
   * yarb.js: Changed the scrolling function to work on the Webkit engine.
