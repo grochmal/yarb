@@ -3367,14 +3367,14 @@ General Public License version 3 or (at your option) any later version.
     </div>
   </div>
   <div class="footer-links">
-    <a class="footer-link" href="#">Help</a>
-    <a class="footer-link" href="#">Code</a>
-    <a class="footer-link" href="#">About</a>
+    <a id="pause-link"  class="footer-link" href="#">Pause</a>
+    <a id="help-link"   class="footer-link" href="#">Help</a>
+    <a id="about-link"  class="footer-link" href="#">About</a>
   </div>
   <div class="footer-links">
-    <a class="footer-link" href="#">Pause</a>
-    <a class="footer-link" href="#">Save</a>
-    <a class="footer-link" href="#">Upload</a>
+    <a id="reset-link"  class="footer-link" href="#">Reset</a>
+    <a id="upload-link" class="footer-link" href="#">Upload</a>
+    <a id="save-link"   class="footer-link" href="#">Save</a>
   </div>
   <div class="copyright">
     Copyright (C) 2016 Michal Grochmal,
@@ -3382,37 +3382,92 @@ General Public License version 3 or (at your option) any later version.
   </div>
 </div>
 
-<div id="message-blur" style="display:none;">
-  <div id="pause-msg" class="message-popup">
-    <a class="message-close"href="#">X</a>
-    <div class="message-text">
-      <p>pause message</p>
+<div id="message-blur">
+
+  <div id="msg-msg" class="message-popup">
+    <a id="msg-x-close" class="message-close" href="#">X</a>
+    <div id="fail-msg-text" class="message-text">
+      <p>
+      This failure message was called without a meaningful error description.
+      Therefore yes, YARB just failed at displaying an error message.
+      </p>
+      <p>
+      Please dismiss it with the button below, and report this error at
+      <a target="_blank" href="https://bitbucket.org/grochmal/yarb">
+        the YARB project page</a>.
+      </p>
+      <p>
+      Thank you.
+      </p>
+    </div>
+    <div class="message-buttons">
+      <a id="msg-msg-close" class="message-button" href="#">Close</a>
     </div>
   </div>
+
+  <div id="reset-msg" class="message-popup">
+    <a id="reset-x-close" class="message-close" href="#">X</a>
+    <div class="message-text">
+      <p>reset message</p>
+    </div>
+    <div class="message-buttons">
+      <a id="reset-msg-reset"  class="message-button" href="#">Reset</a>
+      <a id="reset-msg-cancel" class="message-button" href="#">Cancel</a>
+    </div>
+  </div>
+
   <div id="upload-msg" class="message-popup">
-    <a class="message-close"href="#">X</a>
+    <a id="upload-x-close" class="message-close" href="#">X</a>
     <div class="message-text">
       <p>upload message</p>
     </div>
-  </div>
-  <div id="fail-msg" class="message-popup">
-    <a class="message-close"href="#">X</a>
-    <div class="message-text">
-      <p>failure message</p>
+    <div class="message-buttons">
+      <a id="upload-msg-upload" class="message-button" href="#">Upload</a>
+      <a id="upload-msg-cancel" class="message-button" href="#">Cancel</a>
     </div>
   </div>
+
+  <div id="save-msg" class="message-popup">
+    <a id="save-x-close" class="message-close" href="#">X</a>
+    <div class="message-text">
+      <p>save message</p>
+    </div>
+    <div class="message-buttons">
+      <a id="save-msg-save"   class="message-button" href="#">Save</a>
+      <a id="save-msg-cancel" class="message-button" href="#">Cancel</a>
+    </div>
+  </div>
+
+  <div id="pause-msg" class="message-popup">
+    <a id="pause-x-close" class="message-close" href="#">X</a>
+    <div class="message-text">
+      <p>pause message</p>
+    </div>
+    <div class="message-buttons">
+      <a id="pause-msg-close" class="message-button" href="#">Close</a>
+    </div>
+  </div>
+
   <div id="help-msg" class="message-popup">
-    <a class="message-close"href="#">X</a>
+    <a id="help-x-close" class="message-close" href="#">X</a>
     <div class="message-text">
       <p>help message</p>
     </div>
+    <div class="message-buttons">
+      <a id="help-msg-close" class="message-button" href="#">Close</a>
+    </div>
   </div>
-  <div id="about-msg" class="message-popup" style="display:none">
-    <a class="message-close"href="#">X</a>
+
+  <div id="about-msg" class="message-popup">
+    <a id="about-x-close" class="message-close" href="#">X</a>
     <div class="message-text">
       <p>about message</p>
     </div>
+    <div class="message-buttons">
+      <a id="about-msg-close" class="message-button" href="#">Close</a>
+    </div>
   </div>
+
 </div>
 
 </body>

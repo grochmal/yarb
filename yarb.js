@@ -14,6 +14,7 @@
  *   window.DragDropImg
  *   window.Dice
  *   window.EnumFields
+ *   window.PageLinks
  */
 
 KeepState = {};
@@ -347,6 +348,80 @@ EnumFields.enumfld = function(base, prefix, size, fieldClass) {
   }
 };
 
+PageLinks = {};
+PageLinks.DEBUGON  = true;
+PageLinks.DEBUG    = function() {
+  if (PageLinks.DEBUGON) console.log.apply(console, arguments);
+};
+PageLinks.showhide = function(id, display) {
+  return function() {
+    PageLinks.DEBUG(id, '->', display);
+    document.getElementById(id).style.display = display;
+  };
+};
+PageLinks.sBlur    = PageLinks.showhide('message-blur', 'block');
+PageLinks.hBlur    = PageLinks.showhide('message-blur', 'none');
+PageLinks.sMsg     = PageLinks.showhide('msg-msg', 'block');
+PageLinks.hMsg     = PageLinks.showhide('msg-msg', 'none');
+PageLinks.sReset   = PageLinks.showhide('reset-msg', 'block');
+PageLinks.hReset   = PageLinks.showhide('reset-msg', 'none');
+PageLinks.sUpload  = PageLinks.showhide('upload-msg', 'block');
+PageLinks.hUpload  = PageLinks.showhide('upload-msg', 'none');
+PageLinks.sSave    = PageLinks.showhide('save-msg', 'block');
+PageLinks.hSave    = PageLinks.showhide('save-msg', 'none');
+PageLinks.sPause   = PageLinks.showhide('pause-msg', 'block');
+PageLinks.hPause   = PageLinks.showhide('pause-msg', 'none');
+PageLinks.sHelp    = PageLinks.showhide('help-msg', 'block');
+PageLinks.hHelp    = PageLinks.showhide('help-msg', 'none');
+PageLinks.sAbout   = PageLinks.showhide('about-msg', 'block');
+PageLinks.hAbout   = PageLinks.showhide('about-msg', 'none');
+PageLinks.mkLink   = function(id, showHideBlur, showHideMsg) {
+  document.getElementById(id).addEventListener('click', function(ev) {
+    ev.preventDefault();
+    showHideBlur();
+    showHideMsg();
+  });
+};
+PageLinks.rndMsg = function(msg) {
+  var div = document.getElementById('fail-msg-text');
+  while (div.firstChild) div.removeChild(div.firstChild);
+  var p = document.createElement('p');
+  var t = document.createTextNode(msg);
+  p.appendChild(t);
+  div.appendChild(p);
+  PageLinks.sBlur();
+  PageLinks.sMsg();
+};
+PageLinks.hideMsg = function() {
+  PageLinks.hMsg();
+  /* update the original fail message, do it by hand as it is faster */
+  var div = document.getElementById('fail-msg-text');
+  while (div.firstChild) div.removeChild(div.firstChild);
+  var p = document.createElement('p');
+  var t = document.createTextNode('This failure message was called without ' +
+          'a meaningful error description.  Therefore yes, YARB just failed ' +
+          'at displaying an error message.');
+  p.appendChild(t);
+  div.appendChild(p);
+  p = document.createElement('p');
+  t = document.createTextNode('Please dismiss it with the button below, and ' +
+      'report this error at ');
+  p.appendChild(t);
+  var a = document.createElement('a');
+  a.setAttribute('target', '_blank');
+  a.setAttribute('href', 'https://bitbucket.org/grochmal/yarb');
+  t = document.createTextNode('the YARB project page');
+  a.appendChild(t);
+  p.appendChild(a);
+  t = document.createTextNode('.');
+  p.appendChild(t);
+  div.appendChild(p);
+  p = document.createElement('p');
+  t = document.createTextNode('Thank you.');
+  p.appendChild(t);
+  div.appendChild(p);
+};
+
 window.addEventListener('load', function(ev) {
   DragScroll.register(document.getElementById('left-pane'));
   DragScroll.register(document.getElementById('footer'));
@@ -384,6 +459,22 @@ window.addEventListener('load', function(ev) {
             , document.getElementById('dice-input'), function(upd) {
               document.getElementById('dexp-parsed').textContent = upd;
             });
+  PageLinks.mkLink('reset-link',     PageLinks.sBlur, PageLinks.sReset);
+  PageLinks.mkLink('reset-x-close',  PageLinks.hBlur, PageLinks.hReset);
+  PageLinks.mkLink('upload-link',    PageLinks.sBlur, PageLinks.sUpload);
+  PageLinks.mkLink('upload-x-close', PageLinks.hBlur, PageLinks.hUpload);
+  PageLinks.mkLink('save-link',      PageLinks.sBlur, PageLinks.sSave);
+  PageLinks.mkLink('save-x-close',   PageLinks.hBlur, PageLinks.hSave);
+  PageLinks.mkLink('pause-link',     PageLinks.sBlur, PageLinks.sPause);
+  PageLinks.mkLink('pause-x-close',  PageLinks.hBlur, PageLinks.hPause);
+  PageLinks.mkLink('help-link',      PageLinks.sBlur, PageLinks.sHelp);
+  PageLinks.mkLink('help-x-close',   PageLinks.hBlur, PageLinks.hHelp);
+  PageLinks.mkLink('about-link',     PageLinks.sBlur, PageLinks.sAbout);
+  PageLinks.mkLink('about-x-close',  PageLinks.hBlur, PageLinks.hAbout);
+
+  PageLinks.mkLink('msg-x-close',   PageLinks.hBlur, PageLinks.hideMsg);
+  PageLinks.mkLink('msg-msg-close', PageLinks.hBlur, PageLinks.hideMsg);
+
   /* This keeps the state in localStorage,
    * the 'beforeunload' event is not needed anmore. */
   KeepState.draw( FlipField.flip, DragDropImg.dropev, DragDropImg.allowev

@@ -1,3 +1,17 @@
+2016-02-10 Michal Grochmal <grochmal at member dot fsf dot org>
+
+  Version 0.5, some aesthetics and side links are still missing.
+
+  * yarb.js: Added `PageLinks` micro library to deal with all script based
+  links on the page.  Added `hide` and `show` wrappers fr displaying messages
+  from the links.
+
+  * yarb.html: Modified the failure message into a general purpose message
+  display.  Added IDs to all message links to allow scripting them.
+
+  * yarb.css: Built style for message buttons, and added `hover` style to all
+  buttons on the messages.
+
 2016-02-08 Michal Grochmal <grochmal at member dot fsf dot org>
 
   * yarb.js: Enumerated programatically all fields on the board, the IDs are
