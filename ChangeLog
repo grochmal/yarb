@@ -1,5 +1,18 @@
 2016-02-10 Michal Grochmal <grochmal at member dot fsf dot org>
 
+  Version 0.6, Save and Upload are now possible.
+
+  * yarb.html: Setup all popup messages with meaningful text and buttons.
+
+  * yarb.js: Added `KeepState.clear` to clear the board when needed.  Fixed a
+  bug in `DragDropImg` which threw an exception on unknown units although it
+  already decided to display an unknown unit sprite.  Finished all visible
+  parts of `PageLinks`, with the save and upload code.
+
+  * yarb.css: Increased popup width, added header styling for popups.
+
+2016-02-10 Michal Grochmal <grochmal at member dot fsf dot org>
+
   Version 0.5, some aesthetics and side links are still missing.
 
   * yarb.js: Added `PageLinks` micro library to deal with all script based

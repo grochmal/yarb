@@ -10,10 +10,9 @@ Copyright (C) 2016 Michal Grochmal
 
 This file is part of yarb.
 
-yarb is free software; you can redistribute and/or modify all or some of the
-snippets under the terms of the GNU General Public License as published by the
-Free Software Foundation; either version 3 of the License, or (at your option)
-any later version.
+yarb is free software; you can redistribute and/or modify YARB under the terms
+of the GNU General Public License as published by the Free Software Foundation;
+either version 3 of the License, or (at your option) any later version.
 
 yarb is distributed in the hope that they will be useful, but WITHOUT ANY
 WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
@@ -40,11 +39,6 @@ this one) to reuse the sprites.
 TODOs
 -----
 
-* Javascript to actually roll the dices.
-* Javascript to show and hide the message popups.
-* Board enumeration, i.e. add IDs to the fields in a programmatic fashion.
-* A file format and save function to this file.
-* A upload file function.
-* Add meaningful text to most popups.
 * Javascript to move the board from the side arrows.
+* Use drag and drop only for desktop browsers, use select and click for mobile
 

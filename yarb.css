@@ -191,6 +191,15 @@ a.pos-button-link:hover { opacity : 1; }
 .scroll-button    { margin : auto; }
 .unit-image       { border : 0; }
 .unit-image-field { border : 0; }
+.selected-unit {
+  border : 0;
+  border-left : 1px solid #33dd33;
+  border-top : 1px solid #33dd33;
+  border-radius : 12px;
+  background-color : #99ee99;
+}
+
+
 
 /* image links are used on the quick scroll and in the footer */
 a.imglink { opacity : 0.7; }
@@ -272,7 +281,7 @@ a.imglink:hover {
 .message-popup {
   display : none;
   position : absolute;
-  width : 600px;
+  width : 900px;
   height : auto;
   background-color : #a6a6a6;
   border : 2px solid #717171;
@@ -301,6 +310,11 @@ a.message-close:hover {
   clear : both;
   padding : 20px 30px 20px 30px;
   text-align : justify;
+}
+.message-header {
+  text-align : center;
+  margin : 0;
+  padding : 0;
 }
 .message-buttons {
   margin : auto;

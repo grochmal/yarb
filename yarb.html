@@ -29,21 +29,21 @@ General Public License version 3 or (at your option) any later version.
 
 <div id="go-left-pos">
   <div class="pos-button">
-    <a href="#" class="pos-button-link">
+    <a id="go-left-link" href="#" class="pos-button-link">
       <div class="pos-button" id="pos-button-left"></div>
     </a>
   </div>
 </div>
 <div id="go-right-pos">
   <div class="pos-button">
-    <a href="#" class="pos-button-link">
+    <a id="go-right-link" href="#" class="pos-button-link">
       <div class="pos-button" id="pos-button-right"></div>
     </a>
   </div>
 </div>
 <div id="go-up-pos">
   <div class="pos-button">
-    <a href="#" class="pos-button-link">
+    <a id="go-up-link" href="#" class="pos-button-link">
       <div class="pos-button" id="pos-button-up"></div>
     </a>
   </div>
@@ -1110,7 +1110,7 @@ General Public License version 3 or (at your option) any later version.
 
 <div id="go-down-pos">
   <div class="pos-button">
-    <a href="#" class="pos-button-link">
+    <a id="go-down-link" href="#" class="pos-button-link">
       <div class="pos-button" id="pos-button-down"></div>
     </a>
   </div>
@@ -3377,6 +3377,7 @@ General Public License version 3 or (at your option) any later version.
     <a id="save-link"   class="footer-link" href="#">Save</a>
   </div>
   <div class="copyright">
+    YARB version 0.6,
     Copyright (C) 2016 Michal Grochmal,
     all code and images available under the GPLv3.
   </div>
@@ -3408,7 +3409,15 @@ General Public License version 3 or (at your option) any later version.
   <div id="reset-msg" class="message-popup">
     <a id="reset-x-close" class="message-close" href="#">X</a>
     <div class="message-text">
-      <p>reset message</p>
+      <h3 class="message-header">Reset Board</h3>
+      <p>
+      This will reset the board to its original state: no figures on the board
+      and all fields flipped up.  You can <em>save</em> the current state of
+      the board to a file by clicking the <em>save</em> link below.
+      </p>
+      <p>
+      Are you sure you want to reset the board?
+      </p>
     </div>
     <div class="message-buttons">
       <a id="reset-msg-reset"  class="message-button" href="#">Reset</a>
@@ -3419,7 +3428,13 @@ General Public License version 3 or (at your option) any later version.
   <div id="upload-msg" class="message-popup">
     <a id="upload-x-close" class="message-close" href="#">X</a>
     <div class="message-text">
-      <p>upload message</p>
+      <h3 class="message-header">Restore from File</h3>
+      <p>
+      Select a file to upload, it must be a properly formatted JSON.  If you
+      saved the file given by the <em>save</em> function it shall be properly
+      formated.
+      </p>
+      <input id="upload-file" type="file" />
     </div>
     <div class="message-buttons">
       <a id="upload-msg-upload" class="message-button" href="#">Upload</a>
@@ -3430,10 +3445,20 @@ General Public License version 3 or (at your option) any later version.
   <div id="save-msg" class="message-popup">
     <a id="save-x-close" class="message-close" href="#">X</a>
     <div class="message-text">
-      <p>save message</p>
+      <h3 class="message-header">Save to File</h3>
+      <p>
+      This will save the current state of the board to a file.  Later you can
+      restore the board by uploading this file.
+      </p>
+      <p>
+      Note that if you do not clean your browser cache (or use privacy mode)
+      the current state of the board will be saved and retrieved the next time
+      you visit YARB.  Without the need to save the game.
+      </p>
     </div>
     <div class="message-buttons">
-      <a id="save-msg-save"   class="message-button" href="#">Save</a>
+      <a id="save-msg-save"   class="message-button"
+         target="_blank" href="#" download="yarb.json">Save</a>
       <a id="save-msg-cancel" class="message-button" href="#">Cancel</a>
     </div>
   </div>
@@ -3441,7 +3466,11 @@ General Public License version 3 or (at your option) any later version.
   <div id="pause-msg" class="message-popup">
     <a id="pause-x-close" class="message-close" href="#">X</a>
     <div class="message-text">
-      <p>pause message</p>
+      <h3 class="message-header">Pause</h3>
+      <p>
+      Movement on the board is paused, it just means that you cannot move or
+      delete a figure by accident.  Close this message to resume.
+      </p>
     </div>
     <div class="message-buttons">
       <a id="pause-msg-close" class="message-button" href="#">Close</a>
@@ -3451,7 +3480,41 @@ General Public License version 3 or (at your option) any later version.
   <div id="help-msg" class="message-popup">
     <a id="help-x-close" class="message-close" href="#">X</a>
     <div class="message-text">
-      <p>help message</p>
+      <h3 class="message-header">Help</h3>
+      <p>
+      Drag and drop figures on the board.  Figures on the board can be further
+      moved by dragging.  To make a field impassable (you cannot drop a figure
+      on it) right click it, right clicking again flips the field back.  You
+      can only flip fields without figures on it.  The buttons at the edge move
+      the entire board in the opposite direction.  This reveals new territory
+      to move figures at.
+      </p>
+      <p>
+      Most mobile devices have no support for drag and drop, therefore you need
+      to select a figure by clicking it (it will glow) and then click again
+      where you want to place it.
+      </p>
+      <p>
+      </p>
+      <h3 class="message-header">FAQ</h3>
+      <p>
+      <em>Q: How do I play it?  Nothing is attacking me!</em>
+      </p>
+      <p>
+      A: YARB is not a game.  YARB is a board to help with tabletop role
+      playing games, it only helps the visualisation of combat it does not
+      perform combat itself.
+      </p>
+      <p>
+      <em>Q: What is a role playing game?  How do I play it?</em>
+      </p>
+      <p>
+      A: Please refer to <a target="_blank"
+      href="https://en.wikipedia.org/wiki/Tabletop_role-playing_game">
+        Wikipedia</a> for a thorough explanation.  In general is a role playing
+      game played with pen, dice and paper over a table.  A bunch of friends
+      come together, eat pizza, and play.
+      </p>
     </div>
     <div class="message-buttons">
       <a id="help-msg-close" class="message-button" href="#">Close</a>
@@ -3461,7 +3524,35 @@ General Public License version 3 or (at your option) any later version.
   <div id="about-msg" class="message-popup">
     <a id="about-x-close" class="message-close" href="#">X</a>
     <div class="message-text">
-      <p>about message</p>
+      <h3 class="message-header">About</h3>
+      <p>
+      This is YARB (Yet Another RPG Board).  It is an interactive board of
+      characters and monsters meant to be used as a help during combat in
+      tabletop role playing games.  You can find the code for YARB at
+      <a target="_blank" href="https://bitbucket.org/grochmal/yarb">
+        the YARB project page</a>.
+      </p>
+      <p>
+      The advantage of YARB over other boards is the fact that it has only
+      client side code, minimising the bandwidth.  Even more, you can load YARB
+      into the browser and run it without a connection to the server.
+      </p>
+      <p>
+      Copyright (C) 2016 Michal Grochmal
+      </p>
+      <p>
+      yarb is free software; you can redistribute and/or modify YARB under the
+      terms of the GNU General Public License as published by the Free Software
+      Foundation; either version 3 of the License, or (at your option) any
+      later version.
+      </p>
+      <p>
+      The Art used for characters and monsters in YARB is also licensed under
+      the GPLv3.  Many thanks to the
+      <a target="_blank" href="https://www.wesnoth.org/">
+        Battle for Wesnoth</a> game and community for licensing their art
+      content under these terms so I could use them here.
+      </p>
     </div>
     <div class="message-buttons">
       <a id="about-msg-close" class="message-button" href="#">Close</a>

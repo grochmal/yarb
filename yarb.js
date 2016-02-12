@@ -22,17 +22,17 @@ KeepState.DEBUGON = false;
 KeepState.DEBUG   = function() {
   if (KeepState.DEBUGON) console.log.apply(console, arguments);
 };
-KeepState.reset   = function() {
+KeepState.reset = function() {
   localStorage.clear();
 };
-KeepState.flip    = function(elem, off) {
+KeepState.flip = function(elem, off) {
   if ('off' === off)
     localStorage.setItem(elem.id, 'off')
   else
     localStorage.removeItem(elem.id);
   KeepState.DEBUG(elem.id, off, localStorage);
 };
-KeepState.move    = function(unitid, newField, oldField) {
+KeepState.move = function(unitid, newField, oldField) {
   var oldid = '';
   if (oldField) {
     oldid = oldField.id;
@@ -43,12 +43,36 @@ KeepState.move    = function(unitid, newField, oldField) {
   localStorage.setItem(newField.id, unitType);
   KeepState.DEBUG(localStorage);
 };
-KeepState.remove  = function(unit) {
+KeepState.remove = function(unit) {
   field = unit.parentNode;
   localStorage.removeItem(field.id);
   KeepState.DEBUG('remove', field.id, localStorage);
 };
-KeepState.draw    = function(flip, drop, allowDrop, move, remove) {
+KeepState.clear = function(flip, drop, allowDrop, move, remove) {
+  /* localStorage is live, so we must convert it to
+   * a kind of a static array before we can delete things, boooo... */
+  var keys = [];
+  for (var i = 0; i < localStorage.length; i++) {
+    var key = localStorage.key(i);
+    KeepState.DEBUG('Clear', key);
+    if (key.match(/^field:\d+:\d+/))
+      keys.push(key)
+  }
+  KeepState.DEBUG('All keys:', keys);
+  keys.forEach(function(key) {
+    if ('off' == localStorage[key]) {
+      KeepState.DEBUG('flip', key);
+      flip(document.getElementById(key), drop, allowDrop);
+    } else {
+      var field = document.getElementById(key);
+      var unit  = document.getElementsByTagName('img')[0];
+      KeepState.DEBUG(localStorage[key], 'killed at', key);
+      remove(unit, key);
+      localStorage.removeItem(key);
+    }
+  });
+};
+KeepState.draw = function(flip, drop, allowDrop, move, remove) {
   for (var i = 0; i < localStorage.length; i++) {
     var key = localStorage.key(i);
     KeepState.DEBUG('Process:', key);
@@ -59,16 +83,20 @@ KeepState.draw    = function(flip, drop, allowDrop, move, remove) {
       flip(document.getElementById(key), drop, allowDrop);
       continue;
     }
-    var unit = document.getElementById(localStorage[key]);
-    if (!unit) unit = document.getElementById('misc-unknown-unit');
-    KeepState.DEBUG(localStorage[key], '->', key);
-    move(localStorage[key], document.getElementById(key));
+    var unitid = localStorage[key];
+    var unit   = document.getElementById(unitid);
+    if (!unit) {
+       unitid = 'misc-unknown-unit';
+       unit   = document.getElementById('misc-unknown-unit');
+    }
+    KeepState.DEBUG(unitid, '->', key);
+    move(unitid, document.getElementById(key));
   }
 };
 
 DragScroll = {};
-DragScroll.DEBUGON   = false;
-DragScroll.DEBUG     = function() {
+DragScroll.DEBUGON = false;
+DragScroll.DEBUG   = function() {
   if (DragScroll.DEBUGON) console.log.apply(console, arguments);
 };
 DragScroll.mousedown = false;
@@ -124,11 +152,11 @@ DragScroll.register  = function(elem, toScroll) {
 };
 
 FlipField = {};
-FlipField.DEBUGON  = false;
-FlipField.DEBUG    = function() {
+FlipField.DEBUGON = false;
+FlipField.DEBUG   = function() {
   if (FlipField.DEBUGON) console.log.apply(console, arguments);
 };
-FlipField.flip     = function(elem, drop, allowDrop) {
+FlipField.flip = function(elem, drop, allowDrop) {
   if ('nocolordiv' == elem.className) {
     if (allowDrop) elem.addEventListener('dragover', allowDrop);
     elem.className = 'colordiv';
@@ -159,17 +187,19 @@ FlipField.register = function(elem, drop, allowDrop) {
 };
 
 DragDropImg = {};
-DragDropImg.DEBUGON  = false;
-DragDropImg.DEBUG    = function() {
+DragDropImg.DEBUGON = false;
+DragDropImg.DEBUG   = function() {
   if (DragDropImg.DEBUGON) console.log.apply(console, arguments);
 };
+DragDropImg.selected = null;  /* TODO: keep track of a selected unit */
 DragDropImg.mdownev  = function(ev) {
   // we need to stop propagation so that the drag scroll do not catch it.
   DragDropImg.DEBUG('mousedown at', ev.target);
   ev.stopPropagation();
 };
-DragDropImg.remove   = function(unit) {
-  unit.parentNode.removeChild(unit);
+DragDropImg.remove = function(unit, field) {
+  if (!unit) console.log('cannot find unit at', field);
+  else       unit.parentNode.removeChild(unit);
 };
 DragDropImg.rclickev = function(ev) {
   DragDropImg.DEBUG('right click at', ev.target);
@@ -182,7 +212,7 @@ DragDropImg.dragstev = function(ev) {
     DragDropImg.DEBUG('dragstart at', ev.target);
     ev.dataTransfer.setData('text', ev.target.id);
 };
-DragDropImg.move     = function(unitid, field) {
+DragDropImg.move = function(unitid, field) {
   var toDrop   = document.getElementById(unitid);
   var oldField = null;
   if (-1 === unitid.indexOf(':')) {
@@ -209,7 +239,7 @@ DragDropImg.move     = function(unitid, field) {
   KeepState.move(unitid, field, oldField);
   field.appendChild(toDrop);
 };
-DragDropImg.dropev   = function(ev) {
+DragDropImg.dropev = function(ev) {
   DragDropImg.DEBUG('drop at', ev.target);
   ev.preventDefault();
   if (  'unit-image' == ev.target.className
@@ -241,7 +271,7 @@ Dice.DEBUGON = false;
 Dice.DEBUG   = function() {
   if (Dice.DEBUGON) console.log.apply(console, arguments);
 };
-Dice.mkdice  = function(sides) {
+Dice.mkdice = function(sides) {
   return function() { return Math.ceil(Math.random() * sides) };
 };
 Dice.d4      = Dice.mkdice(4);
@@ -349,8 +379,8 @@ EnumFields.enumfld = function(base, prefix, size, fieldClass) {
 };
 
 PageLinks = {};
-PageLinks.DEBUGON  = true;
-PageLinks.DEBUG    = function() {
+PageLinks.DEBUGON = true;
+PageLinks.DEBUG   = function() {
   if (PageLinks.DEBUGON) console.log.apply(console, arguments);
 };
 PageLinks.showhide = function(id, display) {
@@ -367,28 +397,47 @@ PageLinks.sReset   = PageLinks.showhide('reset-msg', 'block');
 PageLinks.hReset   = PageLinks.showhide('reset-msg', 'none');
 PageLinks.sUpload  = PageLinks.showhide('upload-msg', 'block');
 PageLinks.hUpload  = PageLinks.showhide('upload-msg', 'none');
-PageLinks.sSave    = PageLinks.showhide('save-msg', 'block');
-PageLinks.hSave    = PageLinks.showhide('save-msg', 'none');
-PageLinks.sPause   = PageLinks.showhide('pause-msg', 'block');
-PageLinks.hPause   = PageLinks.showhide('pause-msg', 'none');
-PageLinks.sHelp    = PageLinks.showhide('help-msg', 'block');
-PageLinks.hHelp    = PageLinks.showhide('help-msg', 'none');
-PageLinks.sAbout   = PageLinks.showhide('about-msg', 'block');
-PageLinks.hAbout   = PageLinks.showhide('about-msg', 'none');
-PageLinks.mkLink   = function(id, showHideBlur, showHideMsg) {
+PageLinks.sSaveOrg = PageLinks.showhide('save-msg', 'block');
+PageLinks.sSave    = function() {
+  var data = JSON.stringify(localStorage);
+  var url  = 'data:text/json;charset=utf8,'
+  /* base64 cannot be used because most browsers still use UTF-16 for DOM
+   * encodings (including `localStorage`) whilst URLs can only be in UTF-8.
+   * A UTF-8 URL may kick in browser security measures against domain
+   * obfuctation (yes, that's stupid on a data URL but happens), therefore
+   * there is no good solution.  We use `encodeURIComponent` as it is less
+   * common for browsers to have security issues with data URLs than random
+   * users adding UTF-8 characters to `localStorage` for unknown reasons. */
+  url += encodeURIComponent(data);
+  var a      = document.getElementById('save-msg-save')
+  a.download = 'yarb-' + Date.now().toString() + '.json';
+  a.href     = url;
+  PageLinks.sSaveOrg();
+};
+PageLinks.hSave  = PageLinks.showhide('save-msg', 'none');
+PageLinks.sPause = PageLinks.showhide('pause-msg', 'block');
+PageLinks.hPause = PageLinks.showhide('pause-msg', 'none');
+PageLinks.sHelp  = PageLinks.showhide('help-msg', 'block');
+PageLinks.hHelp  = PageLinks.showhide('help-msg', 'none');
+PageLinks.sAbout = PageLinks.showhide('about-msg', 'block');
+PageLinks.hAbout = PageLinks.showhide('about-msg', 'none');
+PageLinks.mkPop  = function(id, showHideBlur, showHideMsg) {
   document.getElementById(id).addEventListener('click', function(ev) {
     ev.preventDefault();
     showHideBlur();
     showHideMsg();
   });
 };
-PageLinks.rndMsg = function(msg) {
+PageLinks.rndMsg = function() {
   var div = document.getElementById('fail-msg-text');
   while (div.firstChild) div.removeChild(div.firstChild);
-  var p = document.createElement('p');
-  var t = document.createTextNode(msg);
-  p.appendChild(t);
-  div.appendChild(p);
+  var args = Array.prototype.slice.call(arguments);
+  args.forEach(function(arg) {
+    var p = document.createElement('p');
+    var t = document.createTextNode(arg);
+    p.appendChild(t);
+    div.appendChild(p);
+  });
   PageLinks.sBlur();
   PageLinks.sMsg();
 };
@@ -420,6 +469,113 @@ PageLinks.hideMsg = function() {
   t = document.createTextNode('Thank you.');
   p.appendChild(t);
   div.appendChild(p);
+};
+PageLinks.reset = function() {
+  PageLinks.DEBUG('RESET taking place');
+  KeepState.clear( FlipField.flip, DragDropImg.dropev, DragDropImg.allowev
+                 , DragDropImg.move, DragDropImg.remove );
+  PageLinks.hReset();
+};
+PageLinks.uploadAnim = function() {
+  PageLinks.DEBUG('Animation starts');
+  PageLinks.uploading = true;
+};
+PageLinks.uploadStop = function() {
+  PageLinks.DEBUG('Animation ends');
+  PageLinks.uploading = false;
+};
+PageLinks.uploading = false;
+PageLinks.upload = function() {
+  PageLinks.DEBUG('UPLOAD taking place');
+  if (PageLinks.uploading) return;
+  PageLinks.uploadAnim();
+  var input = document.getElementById('upload-file');
+  var file  = null;
+  if (input.files.length > 0) {
+    file = input.files[0];
+    PageLinks.DEBUG('Will read', file.name);
+    PageLinks.DEBUG('MIME', file.type);
+  } else {
+    PageLinks.hUpload();
+    PageLinks.uploadStop();
+    PageLinks.rndMsg('You must select a file to upload.');
+    return;
+  }
+  var reader = new FileReader();
+  reader.addEventListener('load', function(ev) {
+    PageLinks.uploadStop();
+    PageLinks.DEBUG('Parsing file');
+    try {
+      var storage = JSON.parse(reader.result);
+    } catch (e) {
+      PageLinks.hUpload();
+      PageLinks.rndMsg('Could not parse file:', e.toString());
+      return;
+    }
+    var keys = [];
+    for (var key in storage) {
+      PageLinks.DEBUG('Key:', key);
+      if (key.match(/^field:\d+:\d+/))
+        keys.push(key);
+    }
+    if (0 == keys.length) {
+      PageLinks.hUpload();
+      PageLinks.rndMsg('File does not contain meaningful data or is empty, ' +
+                       'i will not update the board');
+      return;
+    }
+    PageLinks.DEBUG('Clearing and redrawing');
+    KeepState.clear( FlipField.flip, DragDropImg.dropev, DragDropImg.allowev
+                   , DragDropImg.move, DragDropImg.remove );
+    keys.forEach(function(key) {
+      localStorage.setItem(key, storage[key]);
+    });
+    KeepState.draw( FlipField.flip, DragDropImg.dropev, DragDropImg.allowev
+                  , DragDropImg.move, DragDropImg.remove );
+    PageLinks.hUpload();
+  });
+  reader.readAsText(file);
+};
+PageLinks.save = function() {
+  PageLinks.DEBUG('SAVE taking place');
+  // not much to do here, the link was already created by `PageLinks.sSave`
+  PageLinks.hSave();
+};
+PageLinks.checkFields = function(rows, cols) {
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i]
+    for (var j = 0; j < cols.length; j++) {
+      var c       = cols[j];
+      var field   = 'field:'+r+':'+c;
+      var content = localStorage.getItem(field);
+      PageLinks.DEBUG('Check', field, '=>', content);
+      if (content && 'off' !== content) return field;
+    }
+  }
+  return false;
+};
+PageLinks.moveRow = function() {};
+PageLinks.moveCol = function() {};
+PageLinks.mkArrow = function(id, dir, nextR, nextC, lastR, lastC, size) {
+  document.getElementById(id).addEventListener('click', function(ev) {
+    // range(3) -> [0,1,2]
+    range = function(x) {
+      return Array.apply(null, Array(x)).map(function(_,i) {return i;});
+    };
+    ev.preventDefault();
+    PageLinks.DEBUG('MOVE board', dir);
+    var lastEmpty = true;
+    if (null != lastR) lastEmpty = PageLinks.checkFields([lastR], range(size));
+    if (null != lastC) lastEmpty = PageLinks.checkFields(range(size), [lastC]);
+    if (lastEmpty) {
+      PageLinks.rndMsg('Cannot move ' + dir + ', there is a figure ' +
+                       'at the other side of the board.  Remove the ' +
+                       'figure at ' + lastEmpty + ' (field:row:column) ' +
+                       'to more the board ' + dir + '.');
+      return;
+    };
+    /* TODO: actual movement */
+  });
 };
 
 window.addEventListener('load', function(ev) {
@@ -459,21 +615,45 @@ window.addEventListener('load', function(ev) {
             , document.getElementById('dice-input'), function(upd) {
               document.getElementById('dexp-parsed').textContent = upd;
             });
-  PageLinks.mkLink('reset-link',     PageLinks.sBlur, PageLinks.sReset);
-  PageLinks.mkLink('reset-x-close',  PageLinks.hBlur, PageLinks.hReset);
-  PageLinks.mkLink('upload-link',    PageLinks.sBlur, PageLinks.sUpload);
-  PageLinks.mkLink('upload-x-close', PageLinks.hBlur, PageLinks.hUpload);
-  PageLinks.mkLink('save-link',      PageLinks.sBlur, PageLinks.sSave);
-  PageLinks.mkLink('save-x-close',   PageLinks.hBlur, PageLinks.hSave);
-  PageLinks.mkLink('pause-link',     PageLinks.sBlur, PageLinks.sPause);
-  PageLinks.mkLink('pause-x-close',  PageLinks.hBlur, PageLinks.hPause);
-  PageLinks.mkLink('help-link',      PageLinks.sBlur, PageLinks.sHelp);
-  PageLinks.mkLink('help-x-close',   PageLinks.hBlur, PageLinks.hHelp);
-  PageLinks.mkLink('about-link',     PageLinks.sBlur, PageLinks.sAbout);
-  PageLinks.mkLink('about-x-close',  PageLinks.hBlur, PageLinks.hAbout);
+  PageLinks.mkPop('pause-link',      PageLinks.sBlur, PageLinks.sPause);
+  PageLinks.mkPop('pause-x-close',   PageLinks.hBlur, PageLinks.hPause);
+  PageLinks.mkPop('pause-msg-close', PageLinks.hBlur, PageLinks.hPause);
+  PageLinks.mkPop('help-link',       PageLinks.sBlur, PageLinks.sHelp);
+  PageLinks.mkPop('help-x-close',    PageLinks.hBlur, PageLinks.hHelp);
+  PageLinks.mkPop('help-msg-close',  PageLinks.hBlur, PageLinks.hHelp);
+  PageLinks.mkPop('about-link',      PageLinks.sBlur, PageLinks.sAbout);
+  PageLinks.mkPop('about-x-close',   PageLinks.hBlur, PageLinks.hAbout);
+  PageLinks.mkPop('about-msg-close', PageLinks.hBlur, PageLinks.hAbout);
 
-  PageLinks.mkLink('msg-x-close',   PageLinks.hBlur, PageLinks.hideMsg);
-  PageLinks.mkLink('msg-msg-close', PageLinks.hBlur, PageLinks.hideMsg);
+  PageLinks.mkPop('reset-link',     PageLinks.sBlur, PageLinks.sReset);
+  PageLinks.mkPop('reset-x-close',  PageLinks.hBlur, PageLinks.hReset);
+  PageLinks.mkPop('upload-link',    PageLinks.sBlur, PageLinks.sUpload);
+  PageLinks.mkPop('upload-x-close', PageLinks.hBlur, PageLinks.hUpload);
+  PageLinks.mkPop('save-link',      PageLinks.sBlur, PageLinks.sSave);
+  PageLinks.mkPop('save-x-close',   PageLinks.hBlur, PageLinks.hSave);
+
+  PageLinks.mkPop('msg-x-close',   PageLinks.hBlur, PageLinks.hideMsg);
+  PageLinks.mkPop('msg-msg-close', PageLinks.hBlur, PageLinks.hideMsg);
+
+  PageLinks.mkPop('reset-msg-reset',  PageLinks.hBlur, PageLinks.reset);
+  PageLinks.mkPop('reset-msg-cancel', PageLinks.hBlur, PageLinks.hReset);
+
+  PageLinks.mkPop('upload-msg-upload', PageLinks.hBlur, PageLinks.upload);
+  PageLinks.mkPop('upload-msg-cancel', PageLinks.hBlur, PageLinks.hUpload);
+
+  // we cannot prevent default when saving the file
+  var save = document.getElementById('save-msg-save')
+  save.addEventListener('click', function(ev) {
+    PageLinks.hBlur();
+    PageLinks.save();
+  });
+  PageLinks.mkPop('save-msg-cancel', PageLinks.hBlur, PageLinks.hSave);
+
+  // (id, dir, nextR, nextC, lastR, lastC, size)
+  PageLinks.mkArrow('go-left-link',  'left',   0,  1, null,   15, 16);
+  PageLinks.mkArrow('go-right-link', 'right',  0, -1, null,    0, 16);
+  PageLinks.mkArrow('go-up-link',    'up',     1,  0,   15, null, 16);
+  PageLinks.mkArrow('go-down-link',  'down',  -1,  0,    0, null, 16);
 
   /* This keeps the state in localStorage,
    * the 'beforeunload' event is not needed anmore. */
