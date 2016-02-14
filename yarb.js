@@ -6,94 +6,245 @@
  * General Public License version 3 or (at your option) any later version.
  */
 
-/* All javascript here is encapsulated into mini-libraries,
+/* All javascript here is encapsulated into micro-libraries,
  * the global namespace names used are:
- *   window.KeepState
- *   window.DragScroll
- *   window.FlipField
- *   window.DragDropImg
- *   window.Dice
- *   window.EnumFields
- *   window.PageLinks
+ *   `window.KeepState`   - wrapper over `localStorage`
+ *   `window.DragScroll`  - scrolling by dragging (plus mobile extras)
+ *   `window.FlipField`   - flip the fields on the board
+ *   `window.DragDropImg` - drag and drop of figures (plus mobile extras)
+ *   `window.Dice`        - generate results for rolling dice
+ *   `window.EnumFields`  - generate IDs for all fields
+ *   `window.MoveBoard`   - TODO
+ *   `window.PageLinks`   - interface between the above and page anchors
+ *   `window.Test`        - simple unit tests for the most crucial functions
+ *
+ * The naming convention used in the micro-libraries follow:
+ *   `board` - The main pane containing `fields`.
+ *   `field` - A single field with an ID, it may `face` `on` or `off` and it
+ *             may contain a `figure`.
+ *   `face` - The face of a `field`, fields containing `figures` are always
+ *             `on`.
+ *   `flip` - Act of changing the `face` of a `field`.
+ *   `garrison` - The left pane containing several `figures`.
+ *   `figure` - The image of a character or monster, figures in the `garrison`
+ *              are copied when placed on the `board` but figures dragged on
+ *              the `board` itself are `moved` between `fields`.
+ *   `move` - The act of dragging or `selecting` and placing a `figure` on the
+ *            `board`, moving from the `garrison` copies the `figure`.
+ *   `remove` - Removes a `figure` from the board.
+ *   `show` - The act of displaying a popup message.
+ *   `hide` - The act of hiding a currently displayed popup message.
+ *   `combat` - Typical use of YARB in tabletop RPG games, although other
+ *              `scenes` may benefit from the use of YARB.
+ *   `scene` - The current state of YARB, representing a piece of `combat`
+ *             or other tabletop RPG even that benefits from spacial
+ *             representation.
  */
 
+/* `KeepState` is a wrapper over `localStorage`, its functions shall be called
+ * by all other micro-libraries when updating any state that shall be saved in
+ * any way.  This also means that no other library shall call any
+ * `localStorage` routines, which, in the long term, may allow for the use of
+ * different kinds of storage.
+ *
+ * `KeepState` also contains functions to clear and draw the entire board,
+ * these are needed if the entire state of the board was updated.
+ *
+ * The storage uses IDs of the form `field:row:column` where row and column
+ * counts start at zero (e.g. field:2:6 for 3rd row and 7th column).  Passing
+ * fields without an ID component to `KeepState` is likely to break it.
+ */
 KeepState = {};
 KeepState.DEBUGON = false;
 KeepState.DEBUG   = function() {
   if (KeepState.DEBUGON) console.log.apply(console, arguments);
 };
+KeepState.figureClass   = 'unit-image';
+KeepState.figureUnknown = 'misc-unknown-unit'
+KeepState.isField = function(id) {
+  return id.match(/^field:\d+:\d+$/);
+};
+KeepState.isOff = function(fieldID) {
+  return 'off' === localStorage.getItem(fieldID);
+};
+KeepState.isEmpty = function(fieldID) {
+  return null === localStorage.getItem(fieldID);
+};
+KeepState.isTaken = function(fieldID) {
+  return !(KeepState.isEmpty(fieldID) || KeepState.isOff(fieldID))
+};
+KeepState.mkFieldID = function(row, col) {
+  return 'field:' + row + ':' + col;
+};
+// whether a figure (identified by `id`) is out of the garrison
+KeepState.figureOut = function(id) {
+  return id.match(/^[\w\-]+:\d+$/);
+};
+// if a field is taken, gets the figure that resides there
+KeepState.figureOnField = function(field) {
+  return field.getElementsByClassName(KeepState.figureClass)[0];
+};
 KeepState.reset = function() {
   localStorage.clear();
 };
-KeepState.flip = function(elem, off) {
-  if ('off' === off)
-    localStorage.setItem(elem.id, 'off')
-  else
-    localStorage.removeItem(elem.id);
-  KeepState.DEBUG(elem.id, off, localStorage);
+// clears the field from any previous state
+KeepState.clearField = function(field) {
+  localStorage.removeItem(field.id);
 };
-KeepState.move = function(unitid, newField, oldField) {
-  var oldid = '';
-  if (oldField) {
-    oldid = oldField.id;
-    localStorage.removeItem(oldid);
+// wrapper, we might use some other kind of storage someday
+KeepState.stringify = function() {
+  return JSON.stringify(localStorage);
+};
+/* Flips the face of a field in the storage, does *not* check whether the field
+ * is empty.  The face can be forced by passing the second parameter, this is
+ * needed for the case when the board is drawn for the first time and the HTML
+ * and the storage are in an inconsistent state to each other. */
+KeepState.flip = function(field, face) {
+  if (!face) {
+    if (KeepState.isOff(field.id)) face = 'on';
+    else                           face = 'off';
   }
-  var unitType = unitid.split(':')[0];
-  KeepState.DEBUG(unitType, oldid, '->', newField.id);
-  localStorage.setItem(newField.id, unitType);
+  if ('off' === face)
+    localStorage.setItem(field.id, 'off');
+  else
+    localStorage.removeItem(field.id);
+  KeepState.DEBUG(field.id, face, localStorage);
+};
+/* moves whatever storage content is on field `orig` to field `dest`,
+ * does *not* check whether the `dest` field is taken or off */
+KeepState.switch = function(orig, dest) {
+  var content = localStorage.getItem(orig.id);
+  if (content)  localStorage.setItem(dest.id, content);
+  else          localStorage.removeItem(dest.id);
+};
+/* moves a figure from one field to another in the storage,
+ * does *not* check whether the destination field is on */
+KeepState.move = function(figure, origField, destField) {
+  var origID = '';
+  if (origField) {
+    origID = origField.id;
+    localStorage.removeItem(origID);
+  }
+  var unitType = figure.id.split(':')[0];
+  KeepState.DEBUG(unitType, origID, '->', destField.id);
+  localStorage.setItem(destField.id, unitType);
   KeepState.DEBUG(localStorage);
 };
-KeepState.remove = function(unit) {
-  field = unit.parentNode;
+// removes a figure on the board from the storage
+KeepState.remove = function(figure, field) {
+  var check = figure.parentNode;
+  if (check.id != field.id)  // trivial assertion
+    console.log('Removing the wrong figure:', field.id, check.id);
   localStorage.removeItem(field.id);
   KeepState.DEBUG('remove', field.id, localStorage);
 };
-KeepState.clear = function(flip, drop, allowDrop, move, remove) {
-  /* localStorage is live, so we must convert it to
-   * a kind of a static array before we can delete things, boooo... */
+/* Helper function that clears all storage of field:row:column IDs.
+ * It receives several callbacks that perform the same work on the board
+ * itself.  Once finished `KeepState.clear` shall leave both the storage and
+ * board clean of any state. */
+KeepState.clear = function(flip, flipListeners, move, remove) {
+  /* `localStorage` is live, so we must convert it to
+   * some kind of static array before we can delete things, boooo... */
   var keys = [];
   for (var i = 0; i < localStorage.length; i++) {
     var key = localStorage.key(i);
-    KeepState.DEBUG('Clear', key);
-    if (key.match(/^field:\d+:\d+/))
-      keys.push(key)
+    KeepState.DEBUG('May clear:', key);
+    if (KeepState.isField(key))
+      keys.push(key);
   }
-  KeepState.DEBUG('All keys:', keys);
-  keys.forEach(function(key) {
-    if ('off' == localStorage[key]) {
-      KeepState.DEBUG('flip', key);
-      flip(document.getElementById(key), drop, allowDrop);
+  KeepState.DEBUG('All keys to clear:', keys);
+  keys.forEach(function(fieldID) {
+    var field  = document.getElementById(fieldID);
+    if (KeepState.isOff(fieldID)) {
+      KeepState.DEBUG('flip', fieldID);
+      flip(field, flipListeners, false);  // flip deals with storage cleaning
     } else {
-      var field = document.getElementById(key);
-      var unit  = document.getElementsByTagName('img')[0];
-      KeepState.DEBUG(localStorage[key], 'killed at', key);
-      remove(unit, key);
-      localStorage.removeItem(key);
+      var figure = KeepState.figureOnField(field);
+      KeepState.DEBUG(localStorage.getItem(fieldID), 'killed at', fieldID);
+      remove(figure, field);  // remove deals with storage cleaning
     }
   });
 };
-KeepState.draw = function(flip, drop, allowDrop, move, remove) {
+/* Helper function that draws the storage state on the board by means of
+ * callbacks passed to it.  It does not account for clearing the board
+ * beforehand, therefore if a full redraw is needed `KeepState.clear` must be
+ * called beforehand.  For convenience both `KeepState.clear` and
+ * `KeepState.draw` receive exactly the same arguments. */
+KeepState.draw = function(flip, flipListeners, move, remove) {
   for (var i = 0; i < localStorage.length; i++) {
     var key = localStorage.key(i);
     KeepState.DEBUG('Process:', key);
-    if (!key.match(/^field:\d+:\d+/))
+    if (!KeepState.isField(key))
       continue;
-    if ('off' == localStorage[key]) {
+    var field = document.getElementById(key);
+    if (KeepState.isOff(key)) {
       KeepState.DEBUG('flip', key);
-      flip(document.getElementById(key), drop, allowDrop);
+      flip(field, flipListeners, true);  // flip deals with storage cleaning
       continue;
     }
-    var unitid = localStorage[key];
-    var unit   = document.getElementById(unitid);
-    if (!unit) {
-       unitid = 'misc-unknown-unit';
-       unit   = document.getElementById('misc-unknown-unit');
+    var unitType = localStorage.getItem(key);
+    var figure   = document.getElementById(unitType);
+    if (!figure) {
+       unitType = KeepState.figureUnknown;
+       figure   = document.getElementById(unitType);
+       localStorage.setItem(key, unitType);
     }
-    KeepState.DEBUG(unitid, '->', key);
-    move(unitid, document.getElementById(key));
+    KeepState.DEBUG(unitType, '->', key);
+    move(figure, field);  // move deals with storage cleaning
   }
 };
+/* Filter out object keys that cannot be understood as fields.  This is a
+ * security measure, if someone provides us with an object we do not know its
+ * keys and therefore we definitely shall not update `localStorage` with a
+ * bunch of random values.  It might appear to be a useless measure since
+ * nothing in this file will use `localStorage` keys that are not proper
+ * fields, yet this might not be the only file loaded on some page and other
+ * files may use other `localStorage` identifiers.  We do not want to be
+ * openers of a gate into someone else's piece of code, which may not consider
+ * someone updating `localStorage` behind the scenes.
+ */
+KeepState.filterFields = function(storage) {
+  var filtered = {};
+  for (var key in storage) {
+    KeepState.DEBUG('key:', key);
+    if (KeepState.isField(key))
+      filtered[key] = storage[key];
+  }
+  KeepState.DEBUG('Filtered:', filtered);
+  return filtered;
+};
+/* the function that actually updates `localStorage`,
+ * do not call it on objects that did not pass through the filter above */
+KeepState.update = function(storage) {
+  for (var key in storage)
+    localStorage.setItem(key, storage[key]);
+};
+/* Helper function to update the board and the internal state from a new object
+ * containing state.  The main use is to reload previously saved JSON data from
+ * another interaction with the board. */
+KeepState.reload = function(flip, flipListeners, move, remove, storage) {
+  KeepState.clear(flip, flipListeners, move, remove);
+  KeepState.update(storage);
+  KeepState.draw(flip, flipListeners, move, remove);
+};
 
+/* `DragScroll` produces an element that can be scrolled by dragging inside of
+ * it, this works best with elements with `overflow` set to `hidden`.  The
+ * micro-library adds event listeners to the element `elem` and when activated
+ * the events will scroll the element `toScroll`.  In most practical cases
+ * `elem` and `toScroll` will be the same DOM element but it does not need to
+ * be.
+ *
+ * Most mobile browsers do not produce mouse events, instead we have the
+ * following events:
+ *   `mousedown` == `touchstart`
+ *   `mousemove` == `touchmove`
+ *   `mouseup`   == `touchend`
+ * Unfortunately there is no equivalent for `mouseleave`, therefore on mobile
+ * you can screw up things by not triggering `touchend`.  To work around this
+ * `touchend` needs to be registered to `window` and stop all possible scrolls
+ * when it happens.
+ */
 DragScroll = {};
 DragScroll.DEBUGON = false;
 DragScroll.DEBUG   = function() {
@@ -102,29 +253,31 @@ DragScroll.DEBUG   = function() {
 DragScroll.mousedown = false;
 DragScroll.mouseX    = 0;
 DragScroll.mouseY    = 0;
-DragScroll.register  = function(elem, toScroll) {
+/* One of the events registered in `DragScroll.register` is `mousedown`.  And
+ * it has a `ev.preventDefault` call which would disallow any events dependent
+ * on `mousedown` (`click`, `dragstart`) from happening on children of the
+ * registered on the children of a registered element.  To allow children to
+ * receive these events `mousedown` must never reach the registered element,
+ * for this purpose the following callback needs to be added to `mousedown`
+ * event listeners in the children.  The same is valid for the `touchstart`
+ * event on mobile. */
+DragScroll.mdownev = function(ev) {
+  // we need to stop propagation so that the drag scroll do not catch it.
+  DragScroll.DEBUG('mousedown/touchstart at', ev.target);
+  ev.stopPropagation();
+};
+DragScroll.register = function(elem, toScroll) {
   if (!elem) {
     console.log(elem, ': no such element');
     return;
   }
   if (!toScroll) toScroll = elem;
-  elem.addEventListener('mousedown', function(ev) {
-    DragScroll.DEBUG('mousedown at', elem.id);
-    DragScroll.mousedown = true;
-    DragScroll.mouseX    = ev.screenX;
-    DragScroll.mouseY    = ev.screenY;
-    /* Prevent default removes the possibility to drag images,
-     * this is because 'mousedown' happens before 'drag'.  The workaround
-     * is to register a 'mousedown' listener with stopPropagation on
-     * all children that are meant to be draggable.
-     */
-    ev.preventDefault();
-  });
+  // We need to close over elem and toScroll
   var scrollElem = function(screenX, screenY) {
     scrollX = DragScroll.mouseX - screenX;  // reverse scrolling for good
     scrollY = DragScroll.mouseY - screenY;  // click and feel
     DragScroll.DEBUG(scrollX, scrollY);
-    /* Unfortunatelly webkit is stupid and can scroll `window` only by
+    /* Unfortunately webkit is stupid and can scroll `window` only by
      * `scrollBy` whilst to scroll a `div` we must set `scrollTop` and
      * `scrollLeft`.  Gecko can do both ways on everything. */
     if (window === toScroll) {
@@ -136,108 +289,173 @@ DragScroll.register  = function(elem, toScroll) {
     DragScroll.mouseX = screenX;
     DragScroll.mouseY = screenY;;
   };
-  var endOfScroll = function(ev) {
-    DragScroll.DEBUG('mouseleave/up at', elem.id);
+  var scrollStart = function(ev) {
+    DragScroll.DEBUG('mousedown/touchstart at', elem.id);
+    DragScroll.mousedown = true;
+    DragScroll.mouseX    = ev.screenX;
+    DragScroll.mouseY    = ev.screenY;
+    /* Prevent default removes the possibility to drag images,
+     * this is because 'mousedown' happens before 'drag'.  The workaround
+     * is to register a 'mousedown' listener with `stopPropagation` on
+     * all children that are meant to be draggable. */
+    ev.preventDefault();
+  };
+  var scrollMove = function(ev) {
+    DragScroll.DEBUG('mousemove/touchmove at', elem.id, DragScroll.mousedown);
+    if (DragScroll.mousedown) scrollElem(ev.screenX, ev.screenY);
+  };
+  var scrollEnd = function(ev) {
+    DragScroll.DEBUG('mouseleave/up/touchend at', elem.id);
     if (DragScroll.mousedown) scrollElem(ev.screenX, ev.screenY);
     DragScroll.mousedown = false;
     DragScroll.mouseX    = 0;
     DragScroll.mouseY    = 0;
   };
-  elem.addEventListener('mouseleave', endOfScroll);
-  elem.addEventListener('mouseup',  endOfScroll);
-  elem.addEventListener('mousemove', function(ev) {
-    DragScroll.DEBUG('mousemove at', elem.id, DragScroll.mousedown);
-    if (DragScroll.mousedown) scrollElem(ev.screenX, ev.screenY);
-  });
+  elem.addEventListener('mousedown',   scrollStart);
+  elem.addEventListener('touchstart',  scrollStart);
+  elem.addEventListener('mousemove',   scrollMove);
+  elem.addEventListener('touchmove',   scrollMove);
+  elem.addEventListener('mouseup',     scrollEnd);
+  elem.addEventListener('mouseleave',  scrollEnd);
+  // mobile hack
+  window.addEventListener('touchend',  scrollEnd);
 };
 
+/* `FlipField` is a very simple micro-library that flips board fields by
+ * changing their `class` attribute.  It allows for flipping by right clicking
+ * the field through event listeners.  The flipped field state is maintained by
+ * calling `KeepState`.
+ *
+ * Off fields shall not be interacted with but on fields may need interactions
+ * through other event listeners, therefore the `listeners` parameter can be
+ * passed to functions in `FlipField`.  On fields will be updated to have the
+ * listeners whilst off fields will have them removed.  A `listeners` parameter
+ * shall be an object as follows:
+ *  { 'event' : function() {...}
+ *  , 'drag'  : function() {...}
+ *  , 'click' : function() {...}
+ *  }
+ */
 FlipField = {};
 FlipField.DEBUGON = false;
 FlipField.DEBUG   = function() {
   if (FlipField.DEBUGON) console.log.apply(console, arguments);
 };
-FlipField.flip = function(elem, drop, allowDrop) {
-  if ('nocolordiv' == elem.className) {
-    if (allowDrop) elem.addEventListener('dragover', allowDrop);
-    elem.className = 'colordiv';
-    KeepState.flip(elem, 'on')
+FlipField.onClass  = 'colordiv'
+FlipField.offClass = 'nocolordiv'
+/* helper functions to add and remove several listeners in a clean way, if more
+ * micro libraries will need to pass around several listeners this might need
+ * to move to `KeepState` */
+FlipField.addListeners = function(field, listeners) {
+  if (!listeners) return;
+  for (var ev in listeners) {
+    FlipField.DEBUG(field.id, 'add', ev);
+    field.addEventListener(ev, listeners[ev]);
+  }
+};
+FlipField.delListeners = function(field, listeners) {
+  if (!listeners) return;
+  for (var ev in listeners) {
+    FlipField.DEBUG(field.id, 'del', ev);
+    field.removeEventListener(ev, listeners[ev]);
+  }
+};
+/* Flips the field on the board and calls `KeepState` to update the storage.
+ * The `forceOff` parameter is needed for the special case of drawing the board
+ * for the first time.  Since at the beginning all board HTML field are `on`,
+ * these are inconsistent with the data in `localStorage`.  We need a way to
+ * ignore this inconsistency and force turning the field face to the `off`
+ * state, albeit the state tells us that it is already off. */
+FlipField.flip = function(field, listeners, forceOff) {
+  if (KeepState.isOff(field.id) && !forceOff) {
+    FlipField.addListeners(field, listeners);
+    field.className = FlipField.onClass;
+    KeepState.flip(field, 'on');
   } else {
-    if (0 == elem.getElementsByTagName('img').length) {
-      if (allowDrop) elem.removeEventListener('dragover', allowDrop);
-      elem.className = 'nocolordiv';
-      KeepState.flip(elem, 'off')
+    if (!KeepState.isTaken(field.id)) {
+      FlipField.delListeners(field, listeners);
+      field.className = FlipField.offClass;
+      KeepState.flip(field, 'off');
     } else {
-      console.log(elem, ': field not empty');
+      console.log(field.id, ': field not empty');
     }
   }
 };
-FlipField.register = function(elem, drop, allowDrop) {
-  if (!elem) {
-    console.log(elem, ': no such element');
+/* register a field to be flippable,
+ * listeners are updated accordingly when flipped. */
+FlipField.register = function(field, listeners) {
+  if (!field) {
+    console.log(field, ': no such element');
     return;
   }
-  if (drop)      elem.addEventListener('drop',     drop);
-  if (allowDrop) elem.addEventListener('dragover', allowDrop);
-  // close over elem, a little nicer than using ev.target
-  elem.addEventListener('contextmenu', function(ev) {
-    FlipField.DEBUG('right click at', elem);
-    FlipField.flip(elem, drop, allowDrop);
+  FlipField.addListeners(field, listeners)
+  // close over field, a little nicer than using ev.target
+  field.addEventListener('contextmenu', function(ev) {
+    FlipField.DEBUG('right click at', field);
+    FlipField.flip(field, listeners, false);
     ev.preventDefault();
   });
 };
 
+/* `DragDropImg` is a micro-library with the purpose of moving figures out of
+ * the garrison to the board and around the board.  The original implementation
+ * used purely drag and drop events, unfortunately several mobile browsers do
+ * not support this and a selection method with pure `click` events was added
+ * later.  The name of the micro-library keeps its legacy to the drag and drop
+ * system.
+ *
+ * Just as the events in `FlipField` are used only on fields, the events in
+ * `DragDropImg` shall only be used on figures.  For example, although right
+ * clicking a figure and right clicking a field has a similar effect (both
+ * disappear) the state changes are very different (right clicking the field
+ * again makes it reappear which is not true for the figure).
+ */
 DragDropImg = {};
 DragDropImg.DEBUGON = false;
 DragDropImg.DEBUG   = function() {
   if (DragDropImg.DEBUGON) console.log.apply(console, arguments);
 };
 DragDropImg.selected = null;  /* TODO: keep track of a selected unit */
-DragDropImg.mdownev  = function(ev) {
-  // we need to stop propagation so that the drag scroll do not catch it.
-  DragDropImg.DEBUG('mousedown at', ev.target);
-  ev.stopPropagation();
-};
-DragDropImg.remove = function(unit, field) {
-  if (!unit) console.log('cannot find unit at', field);
-  else       unit.parentNode.removeChild(unit);
+DragDropImg.remove = function(figure, field) {
+  KeepState.remove(figure, field);
+  if (!figure) console.log('cannot find figure at', field.id);
+  else         field.removeChild(figure);
 };
 DragDropImg.rclickev = function(ev) {
   DragDropImg.DEBUG('right click at', ev.target);
   ev.preventDefault();
   ev.stopPropagation();
-  KeepState.remove(ev.target);
-  DragDropImg.remove(ev.target);
+  DragDropImg.remove(ev.target, ev.target.parentNode);
 };
 DragDropImg.dragstev = function(ev) {
     DragDropImg.DEBUG('dragstart at', ev.target);
     ev.dataTransfer.setData('text', ev.target.id);
 };
-DragDropImg.move = function(unitid, field) {
-  var toDrop   = document.getElementById(unitid);
-  var oldField = null;
-  if (-1 === unitid.indexOf(':')) {
+DragDropImg.move = function(figure, destField) {
+  var origField = null;
+  if (!KeepState.figureOut(figure.id)) {
     /* we are dropping a new figure on the field,
      * find a new id for it and clone */
-    DragDropImg.DEBUG('we need to clone id', unitid);
+    DragDropImg.DEBUG('we need to clone id', figure.id);
     var i = 0;
     do {
-      var newid  = unitid + ':' + i;
-      var exists = document.getElementById(unitid + ':' + i);
+      var newID  = figure.id + ':' + i;
+      var exists = document.getElementById(newID);
       i++;
     } while (exists);
-    var clone = document.getElementById(unitid).cloneNode(true);
+    var clone = document.getElementById(figure.id).cloneNode(true);
     DragDropImg.DEBUG('old id', clone.id);
-    clone.id = newid;
+    clone.id = newID;
     DragDropImg.DEBUG('new id', clone.id);
-    clone.addEventListener('mousedown',   DragDropImg.mdownev);
+    clone.addEventListener('mousedown',   DragScroll.mdownev);
     clone.addEventListener('dragstart',   DragDropImg.dragstev);
     clone.addEventListener('contextmenu', DragDropImg.rclickev);
-    toDrop = clone;
+    figure = clone;
   } else {
-    oldField = document.getElementById(unitid).parentNode;
+    origField = figure.parentNode;
   }
-  KeepState.move(unitid, field, oldField);
-  field.appendChild(toDrop);
+  KeepState.move(figure, origField, destField);
+  destField.appendChild(figure);
 };
 DragDropImg.dropev = function(ev) {
   DragDropImg.DEBUG('drop at', ev.target);
@@ -251,19 +469,19 @@ DragDropImg.dropev = function(ev) {
     return;
   }
   var data = ev.dataTransfer.getData('text');
-  DragDropImg.move(data, ev.target);
+  DragDropImg.move(document.getElementById(data), ev.target);
 };
 DragDropImg.allowev  = function(ev) {
   DragDropImg.DEBUG('dragover at', ev.target);
   ev.preventDefault();
 };
-DragDropImg.register = function(elem) {
-  if (!elem) {
-    console.log(elem, ': no such element');
+DragDropImg.register = function(figure) {
+  if (!figure) {
+    console.log(figure, ': no such element');
     return;
   }
-  elem.addEventListener('mousedown', DragDropImg.mdownev);
-  elem.addEventListener('dragstart', DragDropImg.dragstev);
+  figure.addEventListener('mousedown', DragScroll.mdownev);
+  figure.addEventListener('dragstart', DragDropImg.dragstev);
 };
 
 Dice = {};
@@ -353,13 +571,8 @@ Dice.rolld = function(link, dice, result, max, exp, upd) {
     setTimeout(function() { result.textContent = String(ret % max) }, 300);
   });
 };
-Dice.mdownev = function(ev) {
-  // we need to stop propagation so that the drag scroll do not catch it.
-  Dice.DEBUG('mousedown at', ev.target);
-  ev.stopPropagation();
-};
 Dice.iptreg = function(input) {
-  input.addEventListener('mousedown', Dice.mdownev);
+  input.addEventListener('mousedown', DragScroll.mdownev);
 };
 
 EnumFields = {}
@@ -383,6 +596,11 @@ PageLinks.DEBUGON = true;
 PageLinks.DEBUG   = function() {
   if (PageLinks.DEBUGON) console.log.apply(console, arguments);
 };
+/* added every time a field is flipped on,
+ * it is the link between `FlipField` and `DragDropImg` */
+PageLinks.listeners = { 'drop'     : DragDropImg.dropev
+                      , 'dragover' : DragDropImg.allowev
+                      };
 PageLinks.showhide = function(id, display) {
   return function() {
     PageLinks.DEBUG(id, '->', display);
@@ -399,7 +617,7 @@ PageLinks.sUpload  = PageLinks.showhide('upload-msg', 'block');
 PageLinks.hUpload  = PageLinks.showhide('upload-msg', 'none');
 PageLinks.sSaveOrg = PageLinks.showhide('save-msg', 'block');
 PageLinks.sSave    = function() {
-  var data = JSON.stringify(localStorage);
+  var data = KeepState.stringify();
   var url  = 'data:text/json;charset=utf8,'
   /* base64 cannot be used because most browsers still use UTF-16 for DOM
    * encodings (including `localStorage`) whilst URLs can only be in UTF-8.
@@ -472,8 +690,8 @@ PageLinks.hideMsg = function() {
 };
 PageLinks.reset = function() {
   PageLinks.DEBUG('RESET taking place');
-  KeepState.clear( FlipField.flip, DragDropImg.dropev, DragDropImg.allowev
-                 , DragDropImg.move, DragDropImg.remove );
+  KeepState.clear( FlipField.flip,   PageLinks.listeners
+                 , DragDropImg.move, DragDropImg.remove  );
   PageLinks.hReset();
 };
 PageLinks.uploadAnim = function() {
@@ -512,26 +730,22 @@ PageLinks.upload = function() {
       PageLinks.rndMsg('Could not parse file:', e.toString());
       return;
     }
-    var keys = [];
+    var filtered = KeepState.filterFields(storage);
+    /*var keys = [];
     for (var key in storage) {
       PageLinks.DEBUG('Key:', key);
       if (key.match(/^field:\d+:\d+/))
         keys.push(key);
-    }
-    if (0 == keys.length) {
+    }*/
+    if (0 >= Object.keys(filtered).length) {
       PageLinks.hUpload();
       PageLinks.rndMsg('File does not contain meaningful data or is empty, ' +
                        'i will not update the board');
       return;
     }
     PageLinks.DEBUG('Clearing and redrawing');
-    KeepState.clear( FlipField.flip, DragDropImg.dropev, DragDropImg.allowev
-                   , DragDropImg.move, DragDropImg.remove );
-    keys.forEach(function(key) {
-      localStorage.setItem(key, storage[key]);
-    });
-    KeepState.draw( FlipField.flip, DragDropImg.dropev, DragDropImg.allowev
-                  , DragDropImg.move, DragDropImg.remove );
+    KeepState.reload( FlipField.flip,   PageLinks.listeners
+                    , DragDropImg.move, DragDropImg.remove, filtered );
     PageLinks.hUpload();
   });
   reader.readAsText(file);
@@ -546,13 +760,30 @@ PageLinks.checkFields = function(rows, cols) {
     var r = rows[i]
     for (var j = 0; j < cols.length; j++) {
       var c       = cols[j];
-      var field   = 'field:'+r+':'+c;
-      var content = localStorage.getItem(field);
-      PageLinks.DEBUG('Check', field, '=>', content);
-      if (content && 'off' !== content) return field;
+      var fieldID = KeepState.mkFieldID(r, c);
+      PageLinks.DEBUG('Check', fieldID);
+      if (KeepState.isTaken(fieldID)) return field;
     }
   }
   return false;
+};
+PageLinks.moveField = function(orig, dest) {
+  // if there is nothing to do, just return
+  if ( KeepState.isEmpty(orig.id) && KeepState.isEmpty(dest.id) ) return;
+  if (KeepState.isOff(dest.id))
+    FlipField.flip(dest, PageLinks.listeners, false);
+  if (KeepState.isTaken(dest.id)) {
+    PageLinks.DEBUG('Clear', dest.id);
+    while (dest.firstChild) dest.removeChild(dest.fistChild);
+  }
+  KeepState.clearField(dest);
+  if (KeepState.isOff(orig.id))
+    FlipField.flip(dest, PageLinks.listeners, false);
+  if (KeepState.isTaken(orig.id)) {
+    var figure = KeepState.figureOnField(orig);
+    PageLinks.DEBUG(figure.id, ':', orig.id, '->', dest.id);
+    DragDropImg.move(figure, dest);
+  }
 };
 PageLinks.moveRow = function() {};
 PageLinks.moveCol = function() {};
@@ -574,7 +805,7 @@ PageLinks.mkArrow = function(id, dir, nextR, nextC, lastR, lastC, size) {
                        'to more the board ' + dir + '.');
       return;
     };
-    /* TODO: actual movement */
+    /* TODO: actual movement / move this into its own micro lib (MoveBoard) */
   });
 };
 
@@ -586,10 +817,7 @@ window.addEventListener('load', function(ev) {
                     , 'field', 16, 'colordiv' );
   var colorFields = document.getElementsByClassName('colordiv');
   for (var i = 0; i < colorFields.length; i++) {
-    FlipField.register( colorFields[i]
-                      , DragDropImg.dropev
-                      , DragDropImg.allowev
-                      );
+    FlipField.register(colorFields[i], PageLinks.listeners);
   }
   var unitImages = document.getElementsByClassName('unit-image')
   for (var i = 0; i < unitImages.length; i++) {
@@ -657,8 +885,8 @@ window.addEventListener('load', function(ev) {
 
   /* This keeps the state in localStorage,
    * the 'beforeunload' event is not needed anmore. */
-  KeepState.draw( FlipField.flip, DragDropImg.dropev, DragDropImg.allowev
-                , DragDropImg.move, DragDropImg.remove );
+  KeepState.draw( FlipField.flip,   PageLinks.listeners
+                , DragDropImg.move, DragDropImg.remove  );
   /*addEventListener('beforeunload', function(ev) {
     // this is not displayed anymore in most browsers
     var confirmation = 'wow!'
@@ -666,4 +894,176 @@ window.addEventListener('load', function(ev) {
     return confirmation;            // Gecko, WebKit, Chrome <34
   });*/
 })
+
+/* The `Test` object contains several unit tests for the micro-libraries above.
+ * The object is never called during the normal execution of YARB, therefore
+ * you can remove it altogether in production code.
+ *
+ * To run a test you need to call the text function explicitly from the
+ * console.  Note that tests expect a clean board, moreover, several tests do
+ * clean the board and will destroy any scene currently taking place on it.
+ */
+Test = {};
+Test.DEBUGON = false;
+Test.DEBUG   = function() {
+  if (Test.DEBUGON) console.log.apply(console, arguments);
+};
+Test.assert = function(name, equal, ret, fun) {
+  if (equal) {
+    if (ret === fun)  Test.DEBUG('Test', name, 'SUCCESS');
+    else             console.log('Test', name, 'FAIL');
+  } else {
+    if (ret !== fun)  Test.DEBUG('Test', name, 'SUCCESS');
+    else             console.log('Test', name, 'FAIL');
+  }
+};
+Test.keepState = function(debug) {
+  if (debug) KeepState.DEBUGON = true;
+  Test.DEBUG('Tests.testKeepState');
+
+  Test.assert('isField:1', true,  null, KeepState.isField('bad-id'));
+  Test.assert('isField:2', true,  null, KeepState.isField('field:1'));
+  Test.assert('isField:3', true,  null, KeepState.isField('field:1:1:1'));
+  Test.assert('isField:4', true,  null, KeepState.isField('field:-1:1'));
+  Test.assert('isField:5', true,  null, KeepState.isField('field:c:d'));
+  Test.assert('isField:6', false, null, KeepState.isField('field:1:1'));
+
+  localStorage.clear();
+  localStorage.setItem('field:1:1', 'off');
+  localStorage.setItem('field:2:2', KeepState.figureUnknown);
+  Test.assert('isOff:1', true, true,  KeepState.isOff('field:1:1'));
+  Test.assert('isOff:2', true, false, KeepState.isOff('field:2:2'));
+  Test.assert('isOff:3', true, false, KeepState.isOff('field:3:3'));
+
+  localStorage.clear();
+  localStorage.setItem('field:1:1', 'off');
+  localStorage.setItem('field:2:2', KeepState.figureUnknown);
+  localStorage.setItem('field:2:2', 'bad-figure');
+  Test.assert('isEmpty:1', true, false, KeepState.isEmpty('field:1:1'));
+
+  localStorage.clear();
+/*
+KeepState.isEmpty = function(fieldID) {
+  return null === localStorage.getItem(fieldID);
+};
+KeepState.isTaken = function(fieldID) {
+  return !(KeepState.isEmpty(fieldID) || KeepState.isOff(fieldID))
+};
+KeepState.mkFieldID = function(row, col) {
+  return 'field:' + row + ':' + col;
+};
+KeepState.figureOut = function(id) {
+  return id.match(/^[\w\-]+:\d+$/);
+};
+KeepState.figureOnField = function(field) {
+  return field.getElementsByClassName(KeepState.figureClass)[0];
+};
+KeepState.reset = function() {
+  localStorage.clear();
+};
+KeepState.clearField = function(field) {
+  localStorage.removeItem(field.id);
+};
+KeepState.stringify = function() {
+  return JSON.stringify(localStorage);
+};
+KeepState.flip = function(field, face) {
+  if (!face) {
+    if (KeepState.isOff(field.id)) face = 'on';
+    else                           face = 'off';
+  }
+  if ('off' === face)
+    localStorage.setItem(field.id, 'off');
+  else
+    localStorage.removeItem(field.id);
+  KeepState.DEBUG(field.id, face, localStorage);
+};
+KeepState.switch = function(orig, dest) {
+  var content = localStorage.getItem(orig.id);
+  if (content)  localStorage.setItem(dest.id, content);
+  else          localStorage.removeItem(dest.id);
+};
+KeepState.move = function(figure, origField, destField) {
+  var origID = '';
+  if (origField) {
+    origID = origField.id;
+    localStorage.removeItem(origID);
+  }
+  var unitType = figure.id.split(':')[0];
+  KeepState.DEBUG(unitType, origID, '->', destField.id);
+  localStorage.setItem(destField.id, unitType);
+  KeepState.DEBUG(localStorage);
+};
+KeepState.remove = function(figure, field) {
+  var check = figure.parentNode;
+  if (check.id != field.id)  // trivial assertion
+    console.log('Removing the wrong figure:', field.id, check.id);
+  localStorage.removeItem(field.id);
+  KeepState.DEBUG('remove', field.id, localStorage);
+};
+KeepState.clear = function(flip, flipListeners, move, remove) {
+  var keys = [];
+  for (var i = 0; i < localStorage.length; i++) {
+    var key = localStorage.key(i);
+    KeepState.DEBUG('May clear:', key);
+    if (KeepState.isField(key))
+      keys.push(key);
+  }
+  KeepState.DEBUG('All keys to clear:', keys);
+  keys.forEach(function(fieldID) {
+    var field  = document.getElementById(fieldID);
+    if (KeepState.isOff(fieldID)) {
+      KeepState.DEBUG('flip', fieldID);
+      flip(field, flipListeners, false);  // flip deals with storage cleaning
+    } else {
+      var figure = KeepState.figureOnField(field);
+      KeepState.DEBUG(localStorage.getItem(fieldID), 'killed at', fieldID);
+      remove(figure, field);  // remove deals with storage cleaning
+    }
+  });
+};
+KeepState.draw = function(flip, flipListeners, move, remove) {
+  for (var i = 0; i < localStorage.length; i++) {
+    var key = localStorage.key(i);
+    KeepState.DEBUG('Process:', key);
+    if (!KeepState.isField(key))
+      continue;
+    var field = document.getElementById(key);
+    if (KeepState.isOff(key)) {
+      KeepState.DEBUG('flip', key);
+      flip(field, flipListeners, true);  // flip deals with storage cleaning
+      continue;
+    }
+    var unitType = localStorage.getItem(key);
+    var figure   = document.getElementById(unitType);
+    if (!figure) {
+       unitType = KeepState.figureUnknown;
+       figure   = document.getElementById(unitType);
+       localStorage.setItem(key, unitType);
+    }
+    KeepState.DEBUG(unitType, '->', key);
+    move(figure, field);  // move deals with storage cleaning
+  }
+};
+KeepState.filterFields = function(storage) {
+  var filtered = {};
+  for (var key in storage) {
+    KeepState.DEBUG('key:', key);
+    if (KeepState.isField(key))
+      filtered[key] = storage[key];
+  }
+  KeepState.DEBUG('Filtered:', filtered);
+  return filtered;
+};
+KeepState.update = function(storage) {
+  for (var key in storage)
+    localStorage.setItem(key, storage[key]);
+};
+KeepState.reload = function(flip, flipListeners, move, remove, storage) {
+  KeepState.clear(flip, flipListeners, move, remove);
+  KeepState.update(storage);
+  KeepState.draw(flip, flipListeners, move, remove);
+};
+*/
+};
 

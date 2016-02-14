@@ -1,4 +1,15 @@
-2016-02-10 Michal Grochmal <grochmal at member dot fsf dot org>
+2016-02-14 Michal Grochmal <grochmal at member dot fsf dot org>
+
+  Valentine's day: i fell in love with the code and performed a huge refactor.
+
+  * yarb.js: Aligned most function calls to pass DOM elements with IDs instead
+  of the confusion where a DOM element or an ID was passed depending on the
+  function.  Added some defensive code in the main link paths between the micro
+  libraries.
+
+  * yarb.css: Moved some code around to leave related things close.
+
+2016-02-12 Michal Grochmal <grochmal at member dot fsf dot org>
 
   Version 0.6, Save and Upload are now possible.
 
