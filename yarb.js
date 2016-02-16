@@ -8,7 +8,7 @@
 
 /* All javascript here is encapsulated into micro-libraries,
  * the global namespace names used are:
- *   `window.KeepState`   - wrapper over `localStorage`
+ *   `window.KeepState`   - wrapper over `localStorage` and utilities
  *   `window.DragScroll`  - scrolling by dragging (plus mobile extras)
  *   `window.FlipField`   - flip the fields on the board
  *   `window.DragDropImg` - drag and drop of figures (plus mobile extras)
@@ -84,6 +84,31 @@ KeepState.figureOut = function(id) {
 KeepState.figureOnField = function(field) {
   return field.getElementsByClassName(KeepState.figureClass)[0];
 };
+// helpers for event listeners to determine what they fired at
+KeepState.isElemFigure = function(elem) {
+  return KeepState.figureClass == elem.className;
+};
+KeepState.isElemField = function(elem) {
+  return KeepState.isField(elem.id);
+};
+/* The id of a figure outside of the garrison contains a colon and a number
+ * which make distinction between different figures of the same type on the
+ * board.  HTML ids must be unique in the document, therefore no two figures
+ * may have the same number.  Note that the full id is not saved to the
+ * internal state, therefore reloading the page may shuffle id numbers, yet if
+ * this function is used for all figure placements it will ensure that all ids
+ * are unique. */
+KeepState.genID = function(figureID) {
+  if (KeepState.figureOut(figureID))
+    figureID = figureID.slice(0, figureID.indexOf(':'));
+  var i = 0;
+  do {
+    var newID  = figureID + ':' + i;
+    var exists = document.getElementById(newID);
+    i++;
+  } while (exists);
+  return newID;
+};
 KeepState.reset = function() {
   localStorage.clear();
 };
@@ -137,6 +162,24 @@ KeepState.remove = function(figure, field) {
     console.log('Removing the wrong figure:', field.id, check.id);
   localStorage.removeItem(field.id);
   KeepState.DEBUG('remove', field.id, localStorage);
+};
+/* Helper functions to add and remove several listeners in a clean way.
+ * A `listeners` parameter shall be an object as follows:
+ *  { 'event' : function() {...}
+ *  , 'drag'  : function() {...}
+ *  , 'click' : function() {...}
+ *  } */
+KeepState.addListeners = function(elem, listeners) {
+  for (var ev in listeners) {
+    KeepState.DEBUG(elem.id, 'add', ev);
+    elem.addEventListener(ev, listeners[ev]);
+  }
+};
+KeepState.delListeners = function(elem, listeners) {
+  for (var ev in listeners) {
+    KeepState.DEBUG(elem.id, 'del', ev);
+    elem.removeEventListener(ev, listeners[ev]);
+  }
 };
 /* Helper function that clears all storage of field:row:column IDs.
  * It receives several callbacks that perform the same work on the board
@@ -266,6 +309,18 @@ DragScroll.mdownev = function(ev) {
   DragScroll.DEBUG('mousedown/touchstart at', ev.target);
   ev.stopPropagation();
 };
+/* Unfortunately webkit is stupid and can scroll `window` only by
+ * `scrollBy` whilst to scroll a `div` we must set `scrollTop` and
+ * `scrollLeft`.  Gecko can do both ways on everything. */
+DragScroll.scroll = function(elem, scrollX, scrollY) {
+  DragScroll.DEBUG(scrollX, scrollY);
+  if (window === elem) {
+    elem.scrollBy(scrollX, scrollY);
+  } else {
+    elem.scrollLeft = elem.scrollLeft + scrollX;
+    elem.scrollTop  = elem.scrollTop  + scrollY;
+  }
+};
 DragScroll.register = function(elem, toScroll) {
   if (!elem) {
     console.log(elem, ': no such element');
@@ -276,16 +331,7 @@ DragScroll.register = function(elem, toScroll) {
   var scrollElem = function(screenX, screenY) {
     scrollX = DragScroll.mouseX - screenX;  // reverse scrolling for good
     scrollY = DragScroll.mouseY - screenY;  // click and feel
-    DragScroll.DEBUG(scrollX, scrollY);
-    /* Unfortunately webkit is stupid and can scroll `window` only by
-     * `scrollBy` whilst to scroll a `div` we must set `scrollTop` and
-     * `scrollLeft`.  Gecko can do both ways on everything. */
-    if (window === toScroll) {
-      toScroll.scrollBy(scrollX, scrollY);
-    } else {
-      toScroll.scrollLeft = toScroll.scrollLeft + scrollX
-      toScroll.scrollTop  = toScroll.scrollTop  + scrollY
-    }
+    DragScroll.scroll(toScroll, scrollX, scrollY);
     DragScroll.mouseX = screenX;
     DragScroll.mouseY = screenY;;
   };
@@ -320,6 +366,12 @@ DragScroll.register = function(elem, toScroll) {
   // mobile hack
   window.addEventListener('touchend',  scrollEnd);
 };
+DragScroll.registerArrow = function(elem, toScroll, stepX, stepY) {
+  elem.addEventListener('click', function(ev) {
+    ev.preventDefault();
+    DragScroll.scroll(toScroll, stepX, stepY);
+  });
+};
 
 /* `FlipField` is a very simple micro-library that flips board fields by
  * changing their `class` attribute.  It allows for flipping by right clicking
@@ -329,12 +381,7 @@ DragScroll.register = function(elem, toScroll) {
  * Off fields shall not be interacted with but on fields may need interactions
  * through other event listeners, therefore the `listeners` parameter can be
  * passed to functions in `FlipField`.  On fields will be updated to have the
- * listeners whilst off fields will have them removed.  A `listeners` parameter
- * shall be an object as follows:
- *  { 'event' : function() {...}
- *  , 'drag'  : function() {...}
- *  , 'click' : function() {...}
- *  }
+ * listeners whilst off fields will have them removed.
  */
 FlipField = {};
 FlipField.DEBUGON = false;
@@ -343,23 +390,6 @@ FlipField.DEBUG   = function() {
 };
 FlipField.onClass  = 'colordiv'
 FlipField.offClass = 'nocolordiv'
-/* helper functions to add and remove several listeners in a clean way, if more
- * micro libraries will need to pass around several listeners this might need
- * to move to `KeepState` */
-FlipField.addListeners = function(field, listeners) {
-  if (!listeners) return;
-  for (var ev in listeners) {
-    FlipField.DEBUG(field.id, 'add', ev);
-    field.addEventListener(ev, listeners[ev]);
-  }
-};
-FlipField.delListeners = function(field, listeners) {
-  if (!listeners) return;
-  for (var ev in listeners) {
-    FlipField.DEBUG(field.id, 'del', ev);
-    field.removeEventListener(ev, listeners[ev]);
-  }
-};
 /* Flips the field on the board and calls `KeepState` to update the storage.
  * The `forceOff` parameter is needed for the special case of drawing the board
  * for the first time.  Since at the beginning all board HTML field are `on`,
@@ -368,12 +398,12 @@ FlipField.delListeners = function(field, listeners) {
  * state, albeit the state tells us that it is already off. */
 FlipField.flip = function(field, listeners, forceOff) {
   if (KeepState.isOff(field.id) && !forceOff) {
-    FlipField.addListeners(field, listeners);
+    KeepState.addListeners(field, listeners);
     field.className = FlipField.onClass;
     KeepState.flip(field, 'on');
   } else {
     if (!KeepState.isTaken(field.id)) {
-      FlipField.delListeners(field, listeners);
+      KeepState.delListeners(field, listeners);
       field.className = FlipField.offClass;
       KeepState.flip(field, 'off');
     } else {
@@ -388,7 +418,7 @@ FlipField.register = function(field, listeners) {
     console.log(field, ': no such element');
     return;
   }
-  FlipField.addListeners(field, listeners)
+  KeepState.addListeners(field, listeners);
   // close over field, a little nicer than using ev.target
   field.addEventListener('contextmenu', function(ev) {
     FlipField.DEBUG('right click at', field);
@@ -409,47 +439,86 @@ FlipField.register = function(field, listeners) {
  * clicking a figure and right clicking a field has a similar effect (both
  * disappear) the state changes are very different (right clicking the field
  * again makes it reappear which is not true for the figure).
+ *
+ * On the other hand, `DragDropImg.dropev` and `DragDropImg.allowev` are event
+ * listeners that must be set on the places where the figure is dropped, i.e.
+ * fields.  Therefore these listener functions must be passed to
+ * `FlipField.register` in the `listeners` argument.  This way `FlipField`
+ * deals with the listeners on fields and `DragDropImg` on listeners on
+ * figures, although some functions are defined in the other micro-library.
+ *
+ * `DragDropImg` also depends on listeners from `DragScroll`, therefore it
+ * stores these listeners as part of the object.  This limits `DragDropImg` to
+ * a single type of extra listeners, a redesign where we create `new` objects
+ * of `DragDropImg` would solve this but it is not implemented since is not
+ * needed.
  */
 DragDropImg = {};
 DragDropImg.DEBUGON = false;
 DragDropImg.DEBUG   = function() {
   if (DragDropImg.DEBUGON) console.log.apply(console, arguments);
 };
+DragDropImg.onClass  = 'unit-image selected-unit';
+DragDropImg.offClass = 'unit-image';
 DragDropImg.selected = null;  /* TODO: keep track of a selected unit */
+DragDropImg.select = function(figure) {
+  figure.className = DragDropImg.onClass;
+  DragDropImg.selected = figure;
+  DragDropImg.DEBUG('select', figure);
+};
+DragDropImg.deselect = function(figure) {
+  if (figure && figure != DragDropImg.selected) {
+    console.log('cannot deselect unselected figure');
+    return true;
+  }
+  if (!DragDropImg.selected) return;
+  DragDropImg.selected.className = DragDropImg.offClass;
+  DragDropImg.selected = null;
+  DragDropImg.DEBUG('deselected', DragDropImg.selected);
+};
+// removes the figure
 DragDropImg.remove = function(figure, field) {
   KeepState.remove(figure, field);
   if (!figure) console.log('cannot find figure at', field.id);
   else         field.removeChild(figure);
+  if (figure == DragDropImg.selected)
+    DragDropImg.selected = null;
 };
+/* triggers figure removal by right click, thanks to the fact that the field
+ * below the figure also responds to events we need to stop the propagation */
 DragDropImg.rclickev = function(ev) {
   DragDropImg.DEBUG('right click at', ev.target);
   ev.preventDefault();
   ev.stopPropagation();
   DragDropImg.remove(ev.target, ev.target.parentNode);
 };
+/* the start of the drag and drop operation, we pass the id of the figure
+ * being dragged to the handler that will deal with the drop of the figure */
 DragDropImg.dragstev = function(ev) {
     DragDropImg.DEBUG('dragstart at', ev.target);
     ev.dataTransfer.setData('text', ev.target.id);
 };
+/* Actually moves the figure to the field, note that it does *not* check
+ * whether the field is already taken.  Figures coming from the garrison must
+ * be cloned otherwise they would disappear from the garrison.  Figures already
+ * on the board are simply appended, since they shall disappear from their
+ * original location. */
 DragDropImg.move = function(figure, destField) {
   var origField = null;
   if (!KeepState.figureOut(figure.id)) {
     /* we are dropping a new figure on the field,
      * find a new id for it and clone */
     DragDropImg.DEBUG('we need to clone id', figure.id);
-    var i = 0;
-    do {
-      var newID  = figure.id + ':' + i;
-      var exists = document.getElementById(newID);
-      i++;
-    } while (exists);
-    var clone = document.getElementById(figure.id).cloneNode(true);
+    var newID = KeepState.genID(figure.id);
+    var clone = figure.cloneNode(true);
     DragDropImg.DEBUG('old id', clone.id);
     clone.id = newID;
     DragDropImg.DEBUG('new id', clone.id);
-    clone.addEventListener('mousedown',   DragScroll.mdownev);
+    KeepState.addListeners(clone, DragDropImg.listeners);
     clone.addEventListener('dragstart',   DragDropImg.dragstev);
+    clone.addEventListener('click'  ,     DragDropImg.clickFigure);
     clone.addEventListener('contextmenu', DragDropImg.rclickev);
+    clone.className = DragDropImg.offClass;
     figure = clone;
   } else {
     origField = figure.parentNode;
@@ -457,31 +526,76 @@ DragDropImg.move = function(figure, destField) {
   KeepState.move(figure, origField, destField);
   destField.appendChild(figure);
 };
-DragDropImg.dropev = function(ev) {
-  DragDropImg.DEBUG('drop at', ev.target);
-  ev.preventDefault();
-  if (  'unit-image' == ev.target.className
-     || 0 < ev.target.getElementsByClassName('unit-image').length) {
+// checks for occupied fields
+DragDropImg.isTaken = function(figureOrField) {
+  if (   KeepState.isElemFigure(figureOrField)
+      || (   KeepState.isElemField(figureOrField)
+          && null != KeepState.figureOnField(figureOrField)
+         )
+     ) {
     /* There is an element here already, ignore.
      * Note that the target may be the image itself which is holding
      * the place, and the event simply propagated to this handler. */
+    return true;
+  }
+  return false;
+};
+/* listener to be applied to fields
+ * which ensures that we only move figures onto empty fields */
+DragDropImg.dropev = function(ev) {
+  DragDropImg.DEBUG('drop at', ev.target);
+  ev.preventDefault();
+  if (DragDropImg.isTaken(ev.target)) {
     console.log('field occupied');
     return;
   }
   var data = ev.dataTransfer.getData('text');
   DragDropImg.move(document.getElementById(data), ev.target);
 };
+DragDropImg.clickFigure = function(ev) {
+  ev.preventDefault();
+  ev.stopPropagation();
+  DragDropImg.DEBUG('click at', ev.target);
+  if (ev.target == DragDropImg.selected) {
+    DragDropImg.deselect(ev.target);
+  } else {
+    DragDropImg.deselect();
+    DragDropImg.select(ev.target);
+  }
+};
+DragDropImg.clickField = function(ev) {
+  ev.preventDefault();
+  ev.stopPropagation();
+  DragDropImg.DEBUG('click at', ev.target);
+  if (!DragDropImg.selected) return;
+  if (DragDropImg.isTaken(ev.target)) {
+    console.log('field occupied');
+    return;
+  }
+  DragDropImg.move(DragDropImg.selected, ev.target);
+  DragDropImg.deselect();
+};
+/* very simple listener function to be applied to fields, since the default of
+ * all elements is to disallow drops we need to prevent this default */
 DragDropImg.allowev  = function(ev) {
   DragDropImg.DEBUG('dragover at', ev.target);
   ev.preventDefault();
 };
+/* listeners for all fields registered with `DragDropImg`,
+ * shall be called before running `DragDropImg.register` on anything */
+DragDropImg.listeners = {};
+DragDropImg.setListeners = function(listeners) {
+  DragDropImg.listeners = listeners;
+};
+// register that needs to be run on all figures in garrison
 DragDropImg.register = function(figure) {
   if (!figure) {
     console.log(figure, ': no such element');
     return;
   }
-  figure.addEventListener('mousedown', DragScroll.mdownev);
+  KeepState.addListeners(figure, DragDropImg.listeners);
   figure.addEventListener('dragstart', DragDropImg.dragstev);
+  figure.addEventListener('click',     DragDropImg.clickFigure);
 };
 
 Dice = {};
@@ -585,6 +699,7 @@ EnumFields.enumfld = function(base, prefix, size, fieldClass) {
   for (var i = 0; i < allFields.length; i++) {
     var col = i % size;
     var row = (i - col) / size;
+    // TODO use KeepState instead
     var id  = prefix + ':' + String(row) + ':' + String(col);
     EnumFields.DEBUG('Elem', i, 'id', id);
     allFields[i].id = id;
@@ -598,9 +713,13 @@ PageLinks.DEBUG   = function() {
 };
 /* added every time a field is flipped on,
  * it is the link between `FlipField` and `DragDropImg` */
-PageLinks.listeners = { 'drop'     : DragDropImg.dropev
-                      , 'dragover' : DragDropImg.allowev
-                      };
+PageLinks.flipListeners = { 'drop'     : DragDropImg.dropev
+                          , 'dragover' : DragDropImg.allowev
+                          , 'click'    : DragDropImg.clickField
+                          };
+/* added for every draggable item inside a scrolled area,
+ * it is the link between `DragDropImg` and `DragScroll` */
+PageLinks.dragListeners = { 'mousedown' : DragScroll.mdownev };
 PageLinks.showhide = function(id, display) {
   return function() {
     PageLinks.DEBUG(id, '->', display);
@@ -690,8 +809,9 @@ PageLinks.hideMsg = function() {
 };
 PageLinks.reset = function() {
   PageLinks.DEBUG('RESET taking place');
-  KeepState.clear( FlipField.flip,   PageLinks.listeners
-                 , DragDropImg.move, DragDropImg.remove  );
+  KeepState.clear( FlipField.flip,   PageLinks.flipListeners
+                 , DragDropImg.move, DragDropImg.remove      );
+  DragDropImg.deselect();
   PageLinks.hReset();
 };
 PageLinks.uploadAnim = function() {
@@ -744,8 +864,9 @@ PageLinks.upload = function() {
       return;
     }
     PageLinks.DEBUG('Clearing and redrawing');
-    KeepState.reload( FlipField.flip,   PageLinks.listeners
-                    , DragDropImg.move, DragDropImg.remove, filtered );
+    KeepState.reload( FlipField.flip,   PageLinks.flipListeners
+                    , DragDropImg.move, DragDropImg.remove
+                    , filtered );
     PageLinks.hUpload();
   });
   reader.readAsText(file);
@@ -771,14 +892,14 @@ PageLinks.moveField = function(orig, dest) {
   // if there is nothing to do, just return
   if ( KeepState.isEmpty(orig.id) && KeepState.isEmpty(dest.id) ) return;
   if (KeepState.isOff(dest.id))
-    FlipField.flip(dest, PageLinks.listeners, false);
+    FlipField.flip(dest, PageLinks.flipListeners, false);
   if (KeepState.isTaken(dest.id)) {
     PageLinks.DEBUG('Clear', dest.id);
     while (dest.firstChild) dest.removeChild(dest.fistChild);
   }
   KeepState.clearField(dest);
   if (KeepState.isOff(orig.id))
-    FlipField.flip(dest, PageLinks.listeners, false);
+    FlipField.flip(dest, PageLinks.flipListeners, false);
   if (KeepState.isTaken(orig.id)) {
     var figure = KeepState.figureOnField(orig);
     PageLinks.DEBUG(figure.id, ':', orig.id, '->', dest.id);
@@ -810,16 +931,33 @@ PageLinks.mkArrow = function(id, dir, nextR, nextC, lastR, lastC, size) {
 };
 
 window.addEventListener('load', function(ev) {
+  var scrollStep = 180;
   DragScroll.register(document.getElementById('left-pane'));
   DragScroll.register(document.getElementById('footer'));
   DragScroll.register(document.getElementById('main-page'), window);
+  DragScroll.registerArrow( document.getElementById('scroll-board-a-up')
+                          , window,           0, -scrollStep );
+  DragScroll.registerArrow( document.getElementById('scroll-board-a-left')
+                          , window, -scrollStep,           0 );
+  DragScroll.registerArrow( document.getElementById('scroll-board-a-right')
+                          , window,  scrollStep,           0 );
+  DragScroll.registerArrow( document.getElementById('scroll-board-a-down')
+                          , window,           0,  scrollStep);
+  DragScroll.registerArrow( document.getElementById('scroll-garrison-a-up')
+                          , document.getElementById('left-pane')
+                          , 0, -scrollStep);
+  DragScroll.registerArrow( document.getElementById('scroll-garrison-a-down')
+                          , document.getElementById('left-pane')
+                          , 0,  scrollStep);
+
   EnumFields.enumfld( document.getElementById('board')
                     , 'field', 16, 'colordiv' );
   var colorFields = document.getElementsByClassName('colordiv');
   for (var i = 0; i < colorFields.length; i++) {
-    FlipField.register(colorFields[i], PageLinks.listeners);
+    FlipField.register(colorFields[i], PageLinks.flipListeners);
   }
   var unitImages = document.getElementsByClassName('unit-image')
+  DragDropImg.setListeners(PageLinks.dragListeners);
   for (var i = 0; i < unitImages.length; i++) {
     DragDropImg.register(unitImages[i]);
   }
@@ -885,8 +1023,8 @@ window.addEventListener('load', function(ev) {
 
   /* This keeps the state in localStorage,
    * the 'beforeunload' event is not needed anmore. */
-  KeepState.draw( FlipField.flip,   PageLinks.listeners
-                , DragDropImg.move, DragDropImg.remove  );
+  KeepState.draw( FlipField.flip,   PageLinks.flipListeners
+                , DragDropImg.move, DragDropImg.remove      );
   /*addEventListener('beforeunload', function(ev) {
     // this is not displayed anymore in most browsers
     var confirmation = 'wow!'
@@ -942,6 +1080,8 @@ Test.keepState = function(debug) {
   Test.assert('isEmpty:1', true, false, KeepState.isEmpty('field:1:1'));
 
   localStorage.clear();
+};
+
 /*
 KeepState.isEmpty = function(fieldID) {
   return null === localStorage.getItem(fieldID);
@@ -1065,5 +1205,4 @@ KeepState.reload = function(flip, flipListeners, move, remove, storage) {
   KeepState.draw(flip, flipListeners, move, remove);
 };
 */
-};
 

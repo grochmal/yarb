@@ -1,3 +1,27 @@
+2016-02-16 Michal Grochmal <grochmal at member dot fsf dot org>
+
+  Version 0.7, Added extra events and UI elements and fixed some quirks that
+  impeded the use of yarb in mobile browsers.
+
+  * yarb.html: Added a small navigation bar with arrows for scrolling.
+
+  * yarb.css: Styling of the navigation bar and unit selection halo.
+
+  * yarb.js: Navigation bar event listeners were added to `DragScroll`, this
+  permits scrolling through buttons if dragging fails to trigger.  Added touch
+  events in addition to mouse events to `DragScroll`.
+
+  * yarb.js: Added a select and place functionality to `DragDropImg`.  If the
+  drag and drop events are not supported on the used browser the select and
+  place can be used instead to move figures.  Where drag and drop is supported,
+  select and place can still be used.
+
+  * units/misc/barrel.png: Fixed a small shadow on the right of the image.
+
+  * images/board-*.png: New images for navigation arrows of the board.
+
+  * images/garrison-*.png: Navigation arrows of the garrison.
+
 2016-02-14 Michal Grochmal <grochmal at member dot fsf dot org>
 
   Valentine's day: i fell in love with the code and performed a huge refactor.
