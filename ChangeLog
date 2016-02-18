@@ -1,3 +1,24 @@
+2016-02-18 Michal Grochmal <grochmal at member dot fsf dot org>
+
+  Version 0.8: mobile hell
+
+  Removed a lot of mobile code because what works on one mobile browser breaks
+  another, i feel like i'm in the '90s again.
+
+  * yarb.js: Added `MoveBoard` micro-library that deals with moving the board
+  from the side links.
+
+  * yarb.js: Commented out all `touch` events, only `click` events are sensible
+  across many (probably not all) mobile browsers.
+
+  * yarb.js: Added `use strict` and adapted code to work well under it.  This
+  should make testing easier.
+
+  * yarb.js: Hacked together a way to add `module.exports` under `use strict`
+  that works on different javascript implementations.
+
+  * yarb.js: Added exception assertion to the `Test` micro-library.
+
 2016-02-16 Michal Grochmal <grochmal at member dot fsf dot org>
 
   Version 0.7, Added extra events and UI elements and fixed some quirks that

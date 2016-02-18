@@ -14,7 +14,7 @@
  *   `window.DragDropImg` - drag and drop of figures (plus mobile extras)
  *   `window.Dice`        - generate results for rolling dice
  *   `window.EnumFields`  - generate IDs for all fields
- *   `window.MoveBoard`   - TODO
+ *   `window.MoveBoard`   - moves the board out of the 16 fields limit
  *   `window.PageLinks`   - interface between the above and page anchors
  *   `window.Test`        - simple unit tests for the most crucial functions
  *
@@ -41,6 +41,9 @@
  *             representation.
  */
 
+// let's hope this does not break yet another shitty mobile browser
+'use strict';
+
 /* `KeepState` is a wrapper over `localStorage`, its functions shall be called
  * by all other micro-libraries when updating any state that shall be saved in
  * any way.  This also means that no other library shall call any
@@ -54,7 +57,7 @@
  * counts start at zero (e.g. field:2:6 for 3rd row and 7th column).  Passing
  * fields without an ID component to `KeepState` is likely to break it.
  */
-KeepState = {};
+var KeepState = {};
 KeepState.DEBUGON = false;
 KeepState.DEBUG   = function() {
   if (KeepState.DEBUGON) console.log.apply(console, arguments);
@@ -74,7 +77,7 @@ KeepState.isTaken = function(fieldID) {
   return !(KeepState.isEmpty(fieldID) || KeepState.isOff(fieldID))
 };
 KeepState.mkFieldID = function(row, col) {
-  return 'field:' + row + ':' + col;
+  return 'field:' + String(row) + ':' + String(col);
 };
 // whether a figure (identified by `id`) is out of the garrison
 KeepState.figureOut = function(id) {
@@ -288,7 +291,7 @@ KeepState.reload = function(flip, flipListeners, move, remove, storage) {
  * `touchend` needs to be registered to `window` and stop all possible scrolls
  * when it happens.
  */
-DragScroll = {};
+var DragScroll = {};
 DragScroll.DEBUGON = false;
 DragScroll.DEBUG   = function() {
   if (DragScroll.DEBUGON) console.log.apply(console, arguments);
@@ -358,13 +361,13 @@ DragScroll.register = function(elem, toScroll) {
     DragScroll.mouseY    = 0;
   };
   elem.addEventListener('mousedown',   scrollStart);
-  elem.addEventListener('touchstart',  scrollStart);
+  //elem.addEventListener('touchstart',  scrollStart);
   elem.addEventListener('mousemove',   scrollMove);
-  elem.addEventListener('touchmove',   scrollMove);
+  //elem.addEventListener('touchmove',   scrollMove);
   elem.addEventListener('mouseup',     scrollEnd);
   elem.addEventListener('mouseleave',  scrollEnd);
-  // mobile hack
-  window.addEventListener('touchend',  scrollEnd);
+  // mobile hack (breaks mobile zoom, mobile browsers are shit)
+  //window.addEventListener('touchend',  scrollEnd);
 };
 DragScroll.registerArrow = function(elem, toScroll, stepX, stepY) {
   elem.addEventListener('click', function(ev) {
@@ -383,7 +386,7 @@ DragScroll.registerArrow = function(elem, toScroll, stepX, stepY) {
  * passed to functions in `FlipField`.  On fields will be updated to have the
  * listeners whilst off fields will have them removed.
  */
-FlipField = {};
+var FlipField = {};
 FlipField.DEBUGON = false;
 FlipField.DEBUG   = function() {
   if (FlipField.DEBUGON) console.log.apply(console, arguments);
@@ -453,14 +456,14 @@ FlipField.register = function(field, listeners) {
  * of `DragDropImg` would solve this but it is not implemented since is not
  * needed.
  */
-DragDropImg = {};
+var DragDropImg = {};
 DragDropImg.DEBUGON = false;
 DragDropImg.DEBUG   = function() {
   if (DragDropImg.DEBUGON) console.log.apply(console, arguments);
 };
 DragDropImg.onClass  = 'unit-image selected-unit';
 DragDropImg.offClass = 'unit-image';
-DragDropImg.selected = null;  /* TODO: keep track of a selected unit */
+DragDropImg.selected = null;  // keeps track of the selected figure
 DragDropImg.select = function(figure) {
   figure.className = DragDropImg.onClass;
   DragDropImg.selected = figure;
@@ -598,7 +601,7 @@ DragDropImg.register = function(figure) {
   figure.addEventListener('click',     DragDropImg.clickFigure);
 };
 
-Dice = {};
+var Dice = {};
 Dice.DEBUGON = false;
 Dice.DEBUG   = function() {
   if (Dice.DEBUGON) console.log.apply(console, arguments);
@@ -689,7 +692,7 @@ Dice.iptreg = function(input) {
   input.addEventListener('mousedown', DragScroll.mdownev);
 };
 
-EnumFields = {}
+var EnumFields = {}
 EnumFields.DEBUGON = false;
 EnumFields.DEBUG   = function() {
   if (EnumFields.DEBUGON) console.log.apply(console, arguments);
@@ -699,14 +702,93 @@ EnumFields.enumfld = function(base, prefix, size, fieldClass) {
   for (var i = 0; i < allFields.length; i++) {
     var col = i % size;
     var row = (i - col) / size;
-    // TODO use KeepState instead
-    var id  = prefix + ':' + String(row) + ':' + String(col);
-    EnumFields.DEBUG('Elem', i, 'id', id);
-    allFields[i].id = id;
+    var fieldID = KeepState.mkFieldID(row, col);
+    EnumFields.DEBUG('Elem', i, 'id', fieldID);
+    allFields[i].id = fieldID;
   }
 };
 
-PageLinks = {};
+var MoveBoard = {};
+MoveBoard.DEBUGON = false;
+MoveBoard.DEBUG   = function() {
+  if (MoveBoard.DEBUGON) console.log.apply(console, arguments);
+};
+MoveBoard.checkFields = function(rows, cols) {
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i]
+    for (var j = 0; j < cols.length; j++) {
+      var c       = cols[j];
+      var fieldID = KeepState.mkFieldID(r, c);
+      MoveBoard.DEBUG('Check', fieldID);
+      if (KeepState.isTaken(fieldID)) return fieldID;
+    }
+  }
+  return false;
+};
+MoveBoard.moveField = function(orig, dest, flipListeners) {
+  // if there is nothing to do, just return
+  if ( KeepState.isEmpty(orig.id) && KeepState.isEmpty(dest.id) ) return;
+  if (KeepState.isOff(dest.id))
+    FlipField.flip(dest, flipListeners, false);
+  if (KeepState.isTaken(dest.id)) {
+    MoveBoard.DEBUG('Clear', dest.id);
+    while (dest.firstChild) dest.removeChild(dest.fistChild);
+  }
+  KeepState.clearField(dest);
+  if (KeepState.isOff(orig.id))
+    FlipField.flip(dest, flipListeners, false);
+  if (KeepState.isTaken(orig.id)) {
+    var figure = KeepState.figureOnField(orig);
+    DragDropImg.move(figure, dest);
+  }
+  /* We do not clear the `orig` field because we want to keep it flipped the
+   * same way as it was.  The new line of fields that appear has the fields
+   * flipped the same way as the line that was moved but the figures were
+   * moved. */
+};
+MoveBoard.moveRowCol = function(i, next, size, vertical, flipListeners) {
+  for (var j = 0; j < size; j++) {
+    var origID = null;
+    var destID = null;
+    if (vertical) {
+      origID = KeepState.mkFieldID(j,      i);
+      destID = KeepState.mkFieldID(j, i+next);
+    } else {
+      origID = KeepState.mkFieldID(i,      j);
+      destID = KeepState.mkFieldID(i+next, j);
+    }
+    MoveBoard.DEBUG('MOVE', origID, '->', destID);
+    MoveBoard.moveField( document.getElementById(origID)
+                       , document.getElementById(destID)
+                       , flipListeners );
+  }
+};
+MoveBoard.mkArrow = function(id, dir, vertical, first, next, last, size) {
+  document.getElementById(id).addEventListener('click', function(ev) {
+    // range(3) -> [0,1,2]
+    var range = function(x) {
+      return Array.apply(null, Array(x)).map(function(_,i) {return i;});
+    };
+    ev.preventDefault();
+    MoveBoard.DEBUG('MOVE board', dir);
+    var lastEmpty = true;
+    if (vertical) lastEmpty = MoveBoard.checkFields(range(size), [last]);
+    else          lastEmpty = MoveBoard.checkFields([last], range(size));
+    if (lastEmpty) {
+      PageLinks.rndMsg('Cannot move ' + dir + ', there is a figure ' +
+                       'at the other side of the board.  Remove the ' +
+                       'figure at ' + lastEmpty + ' (field:row:column) ' +
+                       'to more the board ' + dir + '.');
+      return;
+    };
+    // We need to go backwards to not overwrite existing figures
+    for (var i = last - next; next > 0 ? i >= first : i <= first; i -= next) {
+      MoveBoard.moveRowCol(i, next, size, vertical, PageLinks.flipListeners);
+    }
+  });
+};
+
+var PageLinks = {};
 PageLinks.DEBUGON = true;
 PageLinks.DEBUG   = function() {
   if (PageLinks.DEBUGON) console.log.apply(console, arguments);
@@ -876,59 +958,6 @@ PageLinks.save = function() {
   // not much to do here, the link was already created by `PageLinks.sSave`
   PageLinks.hSave();
 };
-PageLinks.checkFields = function(rows, cols) {
-  for (var i = 0; i < rows.length; i++) {
-    var r = rows[i]
-    for (var j = 0; j < cols.length; j++) {
-      var c       = cols[j];
-      var fieldID = KeepState.mkFieldID(r, c);
-      PageLinks.DEBUG('Check', fieldID);
-      if (KeepState.isTaken(fieldID)) return field;
-    }
-  }
-  return false;
-};
-PageLinks.moveField = function(orig, dest) {
-  // if there is nothing to do, just return
-  if ( KeepState.isEmpty(orig.id) && KeepState.isEmpty(dest.id) ) return;
-  if (KeepState.isOff(dest.id))
-    FlipField.flip(dest, PageLinks.flipListeners, false);
-  if (KeepState.isTaken(dest.id)) {
-    PageLinks.DEBUG('Clear', dest.id);
-    while (dest.firstChild) dest.removeChild(dest.fistChild);
-  }
-  KeepState.clearField(dest);
-  if (KeepState.isOff(orig.id))
-    FlipField.flip(dest, PageLinks.flipListeners, false);
-  if (KeepState.isTaken(orig.id)) {
-    var figure = KeepState.figureOnField(orig);
-    PageLinks.DEBUG(figure.id, ':', orig.id, '->', dest.id);
-    DragDropImg.move(figure, dest);
-  }
-};
-PageLinks.moveRow = function() {};
-PageLinks.moveCol = function() {};
-PageLinks.mkArrow = function(id, dir, nextR, nextC, lastR, lastC, size) {
-  document.getElementById(id).addEventListener('click', function(ev) {
-    // range(3) -> [0,1,2]
-    range = function(x) {
-      return Array.apply(null, Array(x)).map(function(_,i) {return i;});
-    };
-    ev.preventDefault();
-    PageLinks.DEBUG('MOVE board', dir);
-    var lastEmpty = true;
-    if (null != lastR) lastEmpty = PageLinks.checkFields([lastR], range(size));
-    if (null != lastC) lastEmpty = PageLinks.checkFields(range(size), [lastC]);
-    if (lastEmpty) {
-      PageLinks.rndMsg('Cannot move ' + dir + ', there is a figure ' +
-                       'at the other side of the board.  Remove the ' +
-                       'figure at ' + lastEmpty + ' (field:row:column) ' +
-                       'to more the board ' + dir + '.');
-      return;
-    };
-    /* TODO: actual movement / move this into its own micro lib (MoveBoard) */
-  });
-};
 
 window.addEventListener('load', function(ev) {
   var scrollStep = 180;
@@ -952,15 +981,18 @@ window.addEventListener('load', function(ev) {
 
   EnumFields.enumfld( document.getElementById('board')
                     , 'field', 16, 'colordiv' );
+
   var colorFields = document.getElementsByClassName('colordiv');
   for (var i = 0; i < colorFields.length; i++) {
     FlipField.register(colorFields[i], PageLinks.flipListeners);
   }
+
   var unitImages = document.getElementsByClassName('unit-image')
   DragDropImg.setListeners(PageLinks.dragListeners);
   for (var i = 0; i < unitImages.length; i++) {
     DragDropImg.register(unitImages[i]);
   }
+
   Dice.iptreg(document.getElementById('dice-input'));
   Dice.rolld( document.getElementById('dice-d4'),   Dice.d4
             , document.getElementById('result-d4'),      10 );
@@ -981,6 +1013,13 @@ window.addEventListener('load', function(ev) {
             , document.getElementById('dice-input'), function(upd) {
               document.getElementById('dexp-parsed').textContent = upd;
             });
+
+  // (id, dir, vertical, first, next, last, size)
+  MoveBoard.mkArrow('go-left-link',  'left',  true,   0,  1, 15, 16);
+  MoveBoard.mkArrow('go-right-link', 'right', true,  15, -1,  0, 16);
+  MoveBoard.mkArrow('go-up-link',    'up',    false,  0,  1, 15, 16);
+  MoveBoard.mkArrow('go-down-link',  'down',  false, 15, -1,  0, 16);
+
   PageLinks.mkPop('pause-link',      PageLinks.sBlur, PageLinks.sPause);
   PageLinks.mkPop('pause-x-close',   PageLinks.hBlur, PageLinks.hPause);
   PageLinks.mkPop('pause-msg-close', PageLinks.hBlur, PageLinks.hPause);
@@ -1015,12 +1054,6 @@ window.addEventListener('load', function(ev) {
   });
   PageLinks.mkPop('save-msg-cancel', PageLinks.hBlur, PageLinks.hSave);
 
-  // (id, dir, nextR, nextC, lastR, lastC, size)
-  PageLinks.mkArrow('go-left-link',  'left',   0,  1, null,   15, 16);
-  PageLinks.mkArrow('go-right-link', 'right',  0, -1, null,    0, 16);
-  PageLinks.mkArrow('go-up-link',    'up',     1,  0,   15, null, 16);
-  PageLinks.mkArrow('go-down-link',  'down',  -1,  0,    0, null, 16);
-
   /* This keeps the state in localStorage,
    * the 'beforeunload' event is not needed anmore. */
   KeepState.draw( FlipField.flip,   PageLinks.flipListeners
@@ -1041,19 +1074,32 @@ window.addEventListener('load', function(ev) {
  * console.  Note that tests expect a clean board, moreover, several tests do
  * clean the board and will destroy any scene currently taking place on it.
  */
-Test = {};
-Test.DEBUGON = false;
+var Test = {};
+Test.DEBUGON = true;
 Test.DEBUG   = function() {
   if (Test.DEBUGON) console.log.apply(console, arguments);
 };
 Test.assert = function(name, equal, ret, fun) {
-  if (equal) {
-    if (ret === fun)  Test.DEBUG('Test', name, 'SUCCESS');
-    else             console.log('Test', name, 'FAIL');
-  } else {
-    if (ret !== fun)  Test.DEBUG('Test', name, 'SUCCESS');
-    else             console.log('Test', name, 'FAIL');
+  var through = false;
+  if (ret === fun) through = false;
+  else             through = true;
+  if (equal) through = !through;
+  if (through) Test.DEBUG('Test', name, 'SUCCESS');
+  else        console.log('Test', name, 'FAIL');
+  return through;
+};
+Test.assertEx = function(name, pass, callback) {
+  var through = false;
+  try {
+    callback();
+    through = true;
+  } catch(e) {
+    through = false;
   }
+  if (pass) through = !through;
+  if (through) Test.DEBUG('Test', name, 'SUCCESS');
+  else        console.log('Test', name, 'FAIL');
+  return through;
 };
 Test.keepState = function(debug) {
   if (debug) KeepState.DEBUGON = true;
@@ -1080,6 +1126,7 @@ Test.keepState = function(debug) {
   Test.assert('isEmpty:1', true, false, KeepState.isEmpty('field:1:1'));
 
   localStorage.clear();
+  Test.assertEx('exception', true, function() { throw Error('opsie')})
 };
 
 /*
@@ -1205,4 +1252,20 @@ KeepState.reload = function(flip, flipListeners, move, remove, storage) {
   KeepState.draw(flip, flipListeners, move, remove);
 };
 */
+
+// TODO, this only works because javascript objects can be objects
+// and callables at the same time.
+if ('undefined' === typeof module) var module = {};
+module.exports = function(win) {
+  // addListener, etc.
+};
+module.exports.KeepState   = KeepState;
+module.exports.DragScroll  = DragScroll;
+module.exports.FlipField   = FlipField;
+module.exports.DragDropImg = DragDropImg;
+module.exports.Dice        = Dice;
+module.exports.EnumFields  = EnumFields;
+module.exports.MoveBoard   = MoveBoard;
+module.exports.PageLinks   = PageLinks;
+module.exports.Test        = Test;
 

@@ -39,6 +39,15 @@ this one) to reuse the sprites.
 TODOs
 -----
 
-* Javascript to move the board from the side arrows.
-* Use drag and drop only for desktop browsers, use select and click for mobile
+* Refactor `KeepState` into an object based library.
+* Take out field and figure related functions from `KeepState` into another
+  micro-library `FiFi`.
+* Remove interdependencies between the micro-libraries, just for the sake of
+  good design.
+* Refactor `PageLinks` to deal with links only, add a new micro-library to deal
+  with saving and uploading the file.
+* Build the `Test` system properly, add at least some unit tests for each micro
+  library.
+* Use proper `export` and `module.exports` to allow the file to be used as a
+  standalone module.
 
