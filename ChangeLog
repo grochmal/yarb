@@ -1,3 +1,20 @@
+2016-02-20 Michal Grochmal <grochmal at member dot fsf dot org>
+
+  Version 0.9: objects
+
+  * yarb.js: Probably fixed a bug where the wrong field DOM element would be
+  closed over and the event listener for one field would flip another.
+
+  * yarb.js: Added the global object `FiFi` as a single point from which all
+  other micro-libraries can take static parameters and update the display.
+  This allowed for the redesign of `FlipField` and `DragDropImg` (now renamed
+  to `YarbField` and `YarbFigure`) into an object oriented interface.  The
+  objects are instantiated and lined into `FiFi`, from where all other
+  micro-libraries can access the routines.
+
+  * yarb.js: Adapted most of the remaining code to use `FiFi` as the only entry
+  point for modifying fields and figures.
+
 2016-02-18 Michal Grochmal <grochmal at member dot fsf dot org>
 
   Version 0.8: mobile hell

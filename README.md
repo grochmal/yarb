@@ -39,15 +39,14 @@ this one) to reuse the sprites.
 TODOs
 -----
 
-* Refactor `KeepState` into an object based library.
-* Take out field and figure related functions from `KeepState` into another
-  micro-library `FiFi`.
-* Remove interdependencies between the micro-libraries, just for the sake of
-  good design.
+* Clean up `Dice` comments and refactor how we register handlers
 * Refactor `PageLinks` to deal with links only, add a new micro-library to deal
   with saving and uploading the file.
 * Build the `Test` system properly, add at least some unit tests for each micro
   library.
 * Use proper `export` and `module.exports` to allow the file to be used as a
   standalone module.
+* Currently the user can click on the upload button whilst a file is being
+  read, this may cause problems.  Disable the upload button during file upload.
+* Add a CSS3 animation to the file upload.
 
