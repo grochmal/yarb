@@ -1,3 +1,30 @@
+2016-02-24 Michal Grochmal <grochmal at member dot fsf dot org>
+
+  Version 0.10: Generic dialogs
+
+  * yarb.js: Complete redesign of how `PageLinks` build its dialogs, instead of
+  building each button by itself all are grouped into objects.
+
+  * yarb.js: The generic message dialog now loads the default error message by
+  cloning from an invisible dialog.  This is a little more elegant than hard
+  coding HTML into the script.
+
+  * yarb.js: Several additions to `KeepState` to allow for checks when a query
+  string comes in.
+
+  * yarb.html: Added extra copy of the main error message into an invisible
+  element, this allows for cloning the element when the dialog needs to return
+  to its original state.
+
+  * yarb.html: Added a dialog to ask the user if he wants to load the board
+  from the URL query.  This is not implemented yet, but the dialog is already
+  there.
+
+  * yarb.html: Removed the top right close buttons from all dialogs because
+  they look ugly no matter what i do to them.
+
+  * yarb.css: Commented out the style for the removed close buttons.
+
 2016-02-20 Michal Grochmal <grochmal at member dot fsf dot org>
 
   Version 0.9: objects

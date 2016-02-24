@@ -3417,7 +3417,7 @@ General Public License version 3 or (at your option) any later version.
     <a id="save-link"   class="footer-link" href="#">Save</a>
   </div>
   <div class="copyright">
-    YARB version 0.9,
+    YARB version 0.10,
     Copyright (C) 2016 Michal Grochmal,
     all code and images available under the GPLv3.
   </div>
@@ -3425,8 +3425,27 @@ General Public License version 3 or (at your option) any later version.
 
 <div id="message-blur">
 
+  <div id="clone-msg" class="message-popup">
+    <div id="clone-msg-text" class="message-text">
+      <p>
+      This failure message was called without a meaningful error description.
+      Therefore yes, YARB just failed at displaying an error message.
+      </p>
+      <p>
+      Please dismiss it with the button below, and report this error at
+      <a target="_blank" href="https://bitbucket.org/grochmal/yarb">
+        the YARB project page</a>.
+      </p>
+      <p>
+      Thank you.
+      </p>
+    </div>
+    <div class="message-buttons">
+      <a id="clone-msg-close" class="message-button" href="#">Close</a>
+    </div>
+  </div>
+
   <div id="msg-msg" class="message-popup">
-    <a id="msg-x-close" class="message-close" href="#">X</a>
     <div id="fail-msg-text" class="message-text">
       <p>
       This failure message was called without a meaningful error description.
@@ -3446,8 +3465,25 @@ General Public License version 3 or (at your option) any later version.
     </div>
   </div>
 
+  <div id="query-msg" class="message-popup">
+    <div class="message-text">
+      <h3 class="message-header">Construct Board</h3>
+      <p>
+      The board can be constructed either from the browser cache or from the
+      URL query given.  Note that if you construct the board from the query the
+      scene saved in the browser cache will be lost.
+      </p>
+      <p>
+      From where shall I load the scene?
+      </p>
+    </div>
+    <div class="message-buttons">
+      <a id="query-msg-cache"  class="message-button" href="#">Cache</a>
+      <a id="query-msg-query" class="message-button" href="#">Query</a>
+    </div>
+  </div>
+
   <div id="reset-msg" class="message-popup">
-    <a id="reset-x-close" class="message-close" href="#">X</a>
     <div class="message-text">
       <h3 class="message-header">Reset Board</h3>
       <p>
@@ -3466,7 +3502,6 @@ General Public License version 3 or (at your option) any later version.
   </div>
 
   <div id="upload-msg" class="message-popup">
-    <a id="upload-x-close" class="message-close" href="#">X</a>
     <div class="message-text">
       <h3 class="message-header">Restore from File</h3>
       <p>
@@ -3483,7 +3518,6 @@ General Public License version 3 or (at your option) any later version.
   </div>
 
   <div id="save-msg" class="message-popup">
-    <a id="save-x-close" class="message-close" href="#">X</a>
     <div class="message-text">
       <h3 class="message-header">Save to File</h3>
       <p>
@@ -3504,7 +3538,6 @@ General Public License version 3 or (at your option) any later version.
   </div>
 
   <div id="pause-msg" class="message-popup">
-    <a id="pause-x-close" class="message-close" href="#">X</a>
     <div class="message-text">
       <h3 class="message-header">Pause</h3>
       <p>
@@ -3518,7 +3551,6 @@ General Public License version 3 or (at your option) any later version.
   </div>
 
   <div id="help-msg" class="message-popup">
-    <a id="help-x-close" class="message-close" href="#">X</a>
     <div class="message-text">
       <h3 class="message-header">Help</h3>
       <p>
@@ -3562,7 +3594,6 @@ General Public License version 3 or (at your option) any later version.
   </div>
 
   <div id="about-msg" class="message-popup">
-    <a id="about-x-close" class="message-close" href="#">X</a>
     <div class="message-text">
       <h3 class="message-header">About</h3>
       <p>

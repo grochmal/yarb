@@ -306,7 +306,7 @@ a.imglink:hover {
   margin-right: -50%;
   transform: translate(-50%, -50%);
 }
-a.message-close {
+/*a.message-close {
   display : block;
   float : right;
   color : #717171;
@@ -318,7 +318,7 @@ a.message-close {
 a.message-close:hover {
   text-decoration : none;
   background-color : #969696;
-}
+}*/
 .message-text {
   clear : both;
   padding : 20px 30px 20px 30px;
