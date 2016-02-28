@@ -1,3 +1,18 @@
+2016-02-26 Michal Grochmal <grochmal at member dot fsf dot org>
+
+  Version 0.11: Save to URL, load from URL
+
+  * yarb.css: Added disabled buttons: on newer browsers an animation is
+  displayed telling the user something is happening, on older browsers the
+  button just become unckickable and are less prominent than active buttons.
+
+  * yarb.html: Added a save to URL button and modified the current save button
+  to explicitly state that the save will be made to a file.
+
+  * yarb.js: Finished file upload code and added URL construction to the
+  created buttons.  Also, added logic to ask the user whether to load state
+  from the URL query.
+
 2016-02-24 Michal Grochmal <grochmal at member dot fsf dot org>
 
   Version 0.10: Generic dialogs

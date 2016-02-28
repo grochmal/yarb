@@ -75,6 +75,8 @@ FiFi.fieldOnClass       = 'colordiv';
 FiFi.fieldOffClass      = 'nocolordiv';
 FiFi.figSelectedClass   = 'unit-image selected-unit';
 FiFi.figDeselectedClass = 'unit-image';
+FiFi.buttonOn           = 'message-button';
+FiFi.buttonOff          = 'message-button-off';
 FiFi.f = null;  // f.flipField(field, [forceOff]) : flip field
 FiFi.m = null;  // m.mvFig(figure, field)         : move figure between fields
 FiFi.r = null;  // r.rmFig(figure, field)         : remove figure from field
@@ -1001,7 +1003,7 @@ Dice.rolld = function( link, dice, result, max
  * part of `PageLinks`.
  */
 var PageLinks = {};
-PageLinks.DEBUGON = true;
+PageLinks.DEBUGON = false;
 PageLinks.DEBUG   = function() {
   if (PageLinks.DEBUGON) {
     var args = Array.prototype.slice.call(arguments);
@@ -1019,6 +1021,8 @@ PageLinks.sBlur   = PageLinks.showHide('message-blur', 'block');
 PageLinks.hBlur   = PageLinks.showHide('message-blur', 'none' );
 PageLinks.sMsg    = PageLinks.showHide('msg-msg',      'block');
 PageLinks.hMsg    = PageLinks.showHide('msg-msg',      'none' );
+PageLinks.sQuery  = PageLinks.showHide('query-msg',    'block');
+PageLinks.hQuery  = PageLinks.showHide('query-msg',    'none' );
 PageLinks.sReset  = PageLinks.showHide('reset-msg',    'block');
 PageLinks.hReset  = PageLinks.showHide('reset-msg',    'none' );
 PageLinks.sUpload = PageLinks.showHide('upload-msg',   'block');
@@ -1078,10 +1082,10 @@ PageLinks.resetOp = function() {
 PageLinks.reset = {
   'reset-link'       : [ PageLinks.sBlur , PageLinks.sReset , PageLinks.pdef ]
 , 'reset-msg-cancel' : [ PageLinks.hBlur , PageLinks.hReset , PageLinks.pdef ]
-, 'reset-msg-reset'  : [ PageLinks.resetOp
-                       , PageLinks.hBlur
+, 'reset-msg-reset'  : [ PageLinks.hBlur
                        , PageLinks.hReset
                        , PageLinks.pdef
+                       , PageLinks.resetOp
                        ]
 };
 /* The upload dialog is more complex because the upload button needs to be
@@ -1091,27 +1095,52 @@ PageLinks.reset = {
  * trick.  Instead of removing the listeners we clone the upload button (which
  * does not clone listeners) and substitute the real button for the clone.
  *
- * When substituted the cone of the upload button is greyed out.  During this
+ * When substituted the clone of the upload button is greyed out.  During this
  * time we have the opportunity to add some animation to keep the waiting user
- * entertained.  After the file is fully uploaded and processed the animation
- * shall end and we need to register the listeners back into the button and
+ * entertained.  After the file is fully uploaded and processed, the animation
+ * shall end and we need to register the listeners back into the button, and
  * enable it.  Since this all can take some time and can fail, we need to be
- * careful about properly finishing things.*/
-PageLinks.uploading = false;  // track animation
-// the CSS3 animation: for now, do nothing (TODO)
+ * careful about properly finishing things. */
+PageLinks.uploading = false;  // track animation, just in case
+// the CSS3 animation
 PageLinks.uploadAnim = function() {
   PageLinks.DEBUG('Animation starts');
-  // TODO disable button
+  var fileID   = 'upload-file';
+  var uploadID = 'upload-msg-upload';
+  var cancelID = 'upload-msg-cancel';
+  [ uploadID , cancelID ].forEach(function(id) {
+    var a     = document.getElementById(id);
+    var clone = a.cloneNode(true);
+    a.parentNode.replaceChild(clone, a);
+    clone.addEventListener('click', PageLinks.pdef);
+    clone.className = FiFi.buttonOff;
+    clone.id        = id;  // just in case
+  });
+  document.getElementById(uploadID).textContent = 'Uploading...';
+  document.getElementById(fileID).disabled      = true;
   PageLinks.uploading = true;
 };
 PageLinks.uploadStop = function() {
   PageLinks.DEBUG('Animation ends');
-  // TODO reenable button
+  var fileID   = 'upload-file';
+  var uploadID = 'upload-msg-upload';
+  var cancelID = 'upload-msg-cancel';
+  var dialog   = {};
+  dialog[cancelID] = [ PageLinks.hBlur , PageLinks.hUpload , PageLinks.pdef ]
+  dialog[uploadID] = [ PageLinks.uploadOp , PageLinks.hBlur
+                     , PageLinks.hUpload  , PageLinks.pdef  ];
+  [ uploadID , cancelID ].forEach(function(id) {
+    var a       = document.getElementById(id);
+    a.className = FiFi.buttonOn;
+    a.removeEventListener('click', PageLinks.pdef);
+  });
+  document.getElementById(uploadID).textContent = 'Upload';
+  document.getElementById(fileID).disabled      = false;
+  PageLinks.mkDialog(dialog);
   PageLinks.uploading = false;
 };
 // the file operations happen in here
 PageLinks.uploadOp = function() {
-  // TODO clean up this thing
   PageLinks.DEBUG('UPLOAD taking place');
   if (PageLinks.uploading) return;
   var input = document.getElementById('upload-file');
@@ -1121,69 +1150,63 @@ PageLinks.uploadOp = function() {
     PageLinks.DEBUG('Will read', file.name);
     PageLinks.DEBUG('MIME', file.type);
   } else {
-    PageLinks.hUpload();
-    PageLinks.uploadStop();
     PageLinks.rndMsg('You must select a file to upload.');
     return;
   }
   PageLinks.uploadAnim();
   var reader = new FileReader();
-  // TODO reader on 'error'
-  /*  just out of curiosity
-fileReader.onprogress = function(data) {
-            if (data.lengthComputable) {
-                var progress = parseInt( ((data.loaded / data.total) * 100), 10
-);
-                console.log(progress);
-            }
-        }
-  */
+  reader.addEventListener('error', function(ev) {
+    PageLinks.uploadStop();
+    /* this probably is not a good error description but the standard does not
+     * have a consistent error description for file events */
+    PageLinks.rndMsg('Could not read file', String(ev.type));
+  });
+  // just out of curiosity, add a progress report
+  reader.addEventListener('progress', function(data) {
+    if (data.lengthComputable) {
+      // `parseInt` is safer here than `Number`, browsers may be lying to us
+      var progress = parseInt(((data.loaded/data.total) * 100), 10);
+      console.log('Upload progress (%):', progress);
+    }
+  });
   reader.addEventListener('load', function(ev) {
     PageLinks.uploadStop();
     PageLinks.DEBUG('Parsing file');
     try {
       var storage = JSON.parse(reader.result);
     } catch (e) {
-      PageLinks.hUpload();
       PageLinks.rndMsg('Could not parse file:', e.toString());
       return;
     }
     var filtered = KeepState.filterFields(storage);
-    /*var keys = [];
-    for (var key in storage) {
-      PageLinks.DEBUG('Key:', key);
-      if (key.match(/^field:\d+:\d+/))
-        keys.push(key);
-    }*/
     if (0 >= Object.keys(filtered).length) {
-      PageLinks.hUpload();
       PageLinks.rndMsg('File does not contain meaningful data or is empty, ' +
                        'i will not update the board');
       return;
     }
     PageLinks.DEBUG('Clearing and redrawing');
     KeepState.reload(filtered);
-    //PageLinks.hUpload();
   });
   reader.readAsText(file);
 };
 PageLinks.upload = {
   'upload-link'       : [ PageLinks.sBlur,PageLinks.sUpload,PageLinks.pdef ]
 , 'upload-msg-cancel' : [ PageLinks.hBlur,PageLinks.hUpload,PageLinks.pdef ]
-, 'upload-msg-upload' : [ PageLinks.uploadOp
+, 'upload-msg-upload' : [ PageLinks.pdef
                         , PageLinks.hBlur
                         , PageLinks.hUpload
+                        , PageLinks.uploadOp
                         ]
 };
-/* We need the file on the save link at the moment the user opens the dialog,
- * therefore we need to do extra work before it shows up.  The creation of the
- * link is not a very expensive procedure for the size of the YARB board and no
- * network is involved, therefore there is no need to disable the save link
- * while the link is being created. */
+/* We need the file and the url on the save links at the moment the user opens
+ * the dialog, therefore we need to do extra work before it shows up.  The
+ * creation of the link is not a very expensive procedure for the size of the
+ * YARB board and no network is involved, therefore there is no need to disable
+ * the save link while the link is being created. */
 PageLinks.saveOp = function() {
   PageLinks.DEBUG('Building URL to save');
-  var data = KeepState.stringify();
-  var url  = 'data:text/json;charset=utf8,';
+  var data    = KeepState.stringify();
+  var jsonURL = 'data:text/json;charset=utf8,';
   /* base64 cannot be used because most browsers still use UTF-16 for DOM
    * encodings (including `localStorage`) whilst URLs can only be in UTF-8.
    * A UTF-8 URL may kick in browser security measures against domain
@@ -1191,27 +1214,52 @@ PageLinks.saveOp = function() {
    * there is no good solution.  We use `encodeURIComponent` as it is less
    * common for browsers to have security issues with data URLs than random
    * users adding UTF-8 characters to `localStorage` for unknown reasons. */
-  url += encodeURIComponent(data);
-  var a      = document.getElementById('save-msg-save');
-  a.download = 'yarb-' + Date.now().toString() + '.json';
-  a.href     = url;
-  // TODO add save to URL
+  jsonURL       += encodeURIComponent(data);
+  var jsonA      = document.getElementById('save-msg-save');
+  jsonA.download = 'yarb-' + Date.now().toString() + '.json';
+  jsonA.href     = jsonURL;
+  var queryURL   = KeepState.encodeURL(location);
+  var queryA     = document.getElementById('save-msg-url');
+  queryA.href    = queryURL;
 };
 PageLinks.save = {
-  'save-link'       : [ PageLinks.saveOp , PageLinks.sBlur
-                      , PageLinks.sSave  , PageLinks.pdef  ]
+  'save-link'       : [ PageLinks.sBlur , PageLinks.sSave
+                      , PageLinks.pdef  , PageLinks.saveOp ]
 , 'save-msg-cancel' : [ PageLinks.hBlur , PageLinks.hSave , PageLinks.pdef ]
 // we cannot prevent default on the save link
 , 'save-msg-save'   : [ PageLinks.hBlur , PageLinks.hSave ]
+, 'save-msg-url'    : [ PageLinks.hBlur , PageLinks.hSave ]
 };
-// TODO add the dialog once URL query functionality is in
-PageLinks.fromQuery = false;
-PageLinks.showQuery = function() {
+// store the URL query, a wrapper for non-browser environments
+PageLinks.urlQuery = '';
+// updates the state from the URL query, does *not* perform a redraw
+PageLinks.fromQuery = function() {
+  PageLinks.DEBUG('Trying to load scene from URL query', PageLinks.urlQuery);
+  if ('' == PageLinks.urlQuery) return;  // nothing to do
+  var storage = KeepState.decodeURL(PageLinks.urlQuery);
+  if (!storage) {
+    PageLinks.rndMsg('Bad URL query, loading scene from cache');
+    return;
+  }
+  var filtered = KeepState.filterFields(storage);
+  if (0 >= Object.keys(filtered).length) {
+    PageLinks.rndMsg('The URL query does not contain meaningful data, ' +
+                     'loading scene from cache');
+    return;
+  }
+  // we need the full reload since this executes after the first draw
+  KeepState.reload(storage);
+};
+// the dialog that takes the user's decision about state load
+PageLinks.showQueryDialog = function() {
+  PageLinks.DEBUG('Show query dialog');
+  PageLinks.sBlur();
+  PageLinks.sQuery();
 };
 PageLinks.query = {
-  'query-msg'       : []
-, 'query-msg-cache' : []
-, 'query-msg-query' : []
+  'query-msg-cache' : [ PageLinks.hBlur , PageLinks.hQuery , PageLinks.pdef ]
+, 'query-msg-query' : [ PageLinks.hBlur , PageLinks.hQuery
+                      , PageLinks.pdef  , PageLinks.fromQuery ]
 };
 /* Since we might need to present different messages in a dialog depending on
  * the internal state we also need a generic dialog.  This generic dialog takes
@@ -1457,21 +1505,15 @@ module.exports = function(win) {
     PageLinks.mkDialog(PageLinks.save);
     // the random (error) message close buttons
     PageLinks.mkDialog(PageLinks.rndDialog);
+    // the user dialog about URL queries (see below)
+    PageLinks.mkDialog(PageLinks.query);
 
-// TODO kill this once the upload works well
-// helper to create full dialogs by means of the functions above
-/*PageLinks.mkPop = function(id, showHideBlur, showHideMsg) {
-  //PageLinks.DEBUG('Dialog for', id);
-  document.getElementById(id).addEventListener('click', function(ev) {
-    ev.preventDefault();
-    showHideBlur();
-    showHideMsg();
-  });
-};*/
-    //PageLinks.mkPop('msg-x-close',   PageLinks.hBlur, PageLinks.hideMsg);
-    //PageLinks.mkPop('msg-msg-close', PageLinks.hBlur, PageLinks.hideMsg);
-    // TODO make a field based on URL too
-    console.log(decodeURIComponent(win.location.search));
+    // store the URL query
+    PageLinks.urlQuery = win.location.search;
+    // no previous state, try to load from URL query
+    if (KeepState.isStateEmpty())      PageLinks.fromQuery();
+    // we have a URL query and some previous state, ask the user what to do
+    else if ('' != PageLinks.urlQuery) PageLinks.showQueryDialog();
 
     /* This keeps the state in localStorage,
      * the 'beforeunload' event is not needed anmore. */

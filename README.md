@@ -39,12 +39,11 @@ this one) to reuse the sprites.
 TODOs
 -----
 
-* Add a progress log to the file upload, test the file upload properly.
 * Build the `Test` system properly, add at least some unit tests for each micro
   library.
-* Currently the user can click on the upload button whilst a file is being
-  read, this may cause problems.  Disable the upload button during file upload.
-* Add a CSS3 animation to the file upload.
-* Finish the scene build from the URL query, and add some logic to show the
-  query dialog when we can build the scene from the query and the cache.
+* Modify several of the micro-libraries to allow for easier testing (e.g. add
+  meaningful return values even for functions that do not need to return
+  anything).
+* Try a `div` with hidden overflow instead of building the board directly in
+  the `body` of the document.  This might look better on mobile.
 
